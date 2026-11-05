@@ -36,14 +36,16 @@ class Supplier extends Model
         return $this->hasMany(SupplierPrice::class);
     }
 
-    /** Why a PO cannot be placed with this supplier, or null when it can. */
+    /**
+     * Why a PO cannot be placed with this supplier, or null when it can. Like the desktop, only an
+     * inactive, holiday-list or block-listed supplier stops a PO; "approved supplier" is information
+     * (in the old data no supplier carries it, yet all of them have POs).
+     */
     public function orderBlock(): ?string
     {
-        return match (true) {
-            $this->is_inactive || $this->status !== 'active' => 'Supplier status is inactive, holiday list or block list. Kindly check with the supplier master.',
-            ! $this->is_approved => 'Approval process pending for this supplier.',
-            default => null,
-        };
+        return $this->is_inactive || $this->status !== 'active'
+            ? 'Supplier status is inactive, holiday list or block list. Kindly check with the supplier master.'
+            : null;
     }
 
     public function scopeSearch(Builder $query, string $term): Builder

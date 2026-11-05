@@ -4,6 +4,7 @@ namespace Modules\Bom\Providers;
 
 use App\Support\ModuleServiceProvider;
 use Livewire\Livewire;
+use Modules\Bom\Console\ImportDocuments;
 use Modules\Bom\Console\ImportMaster;
 use Modules\Bom\Livewire\MasterApprovals;
 use Modules\Bom\Livewire\MasterForm;
@@ -47,7 +48,7 @@ class BomServiceProvider extends ModuleServiceProvider
         Livewire::component('bom.master-approvals', MasterApprovals::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportMaster::class]);
+            $this->commands([ImportDocuments::class, ImportMaster::class]);
         }
     }
 }

@@ -1,5 +1,4 @@
 @php
-    $grid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px';
     $num = fn (string $f, string $label, bool $required = false, string $step = 'any') => '<div class="form-group"><label>'.e($label).($required ? ' *' : '').'</label>'
         .'<input type="number" step="'.$step.'" class="form-control" wire:model="form.'.$f.'">'.($errors->has('form.'.$f) ? '<span class="error">'.e($errors->first('form.'.$f)).'</span>' : '').'</div>';
 @endphp
@@ -11,7 +10,7 @@
     <div class="card">
         <div class="card-header"><h2><i class="fa-solid fa-tags"></i>{{ $priceId ? 'Modify' : 'New' }} supplier price &amp; leadtime</h2></div>
         <div class="card-body">
-            <div style="{{ $grid }};margin-bottom:12px">
+            <div class="fgrid" style="margin-bottom:12px">
                 <div class="form-group" style="grid-column:span 2"><label>Supplier *</label>
                     <select class="form-control" wire:model="form.supplier_id" @disabled($priceId)><option value="">—</option>@foreach ($suppliers as $id => $n)<option value="{{ $id }}">{{ $n }}</option>@endforeach</select>
                     @error('form.supplier_id')<span class="error">{{ $message }}</span>@enderror</div>
@@ -22,7 +21,7 @@
                 <div class="form-group"><label>Currency *</label>
                     <select class="form-control" wire:model="form.currency_id">@foreach ($currencies as $id => $c)<option value="{{ $id }}">{{ $c }}</option>@endforeach</select></div>
             </div>
-            <div style="{{ $grid }};margin-bottom:12px">
+            <div class="fgrid" style="margin-bottom:12px">
                 {!! $num('unit_price', 'Unit price', true) !!}
                 {!! $num('mc_price', 'M/C price') !!}
                 {!! $num('hss_price', 'HSS price') !!}
@@ -33,7 +32,7 @@
                 {!! $num('pouring_lead_days', 'Pouring lead time (days)', false, '1') !!}
                 {!! $num('transit_lead_days', 'Transit lead time (days)', false, '1') !!}
             </div>
-            <div style="{{ $grid }}">
+            <div class="fgrid">
                 <div class="form-group"><label>Effective from</label><input type="date" class="form-control" wire:model="form.effective_from"></div>
                 <div class="form-group"><label>Quote ref</label><input type="text" class="form-control" maxlength="50" wire:model="form.quote_ref"></div>
                 <div class="form-group"><label>Quote date</label><input type="date" class="form-control" wire:model="form.quote_date"></div>

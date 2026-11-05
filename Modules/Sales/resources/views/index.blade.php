@@ -53,9 +53,9 @@
                         <strong style="color:var(--primary)">{{ $group }}</strong>
                         @foreach ($links as [$label, $route, $permission])
                             @can($permission)
-                                <a href="{{ route($route) }}"><i class="fa-solid fa-chevron-right" style="font-size:.65rem"></i> {{ $label }}</a>
+                                <a href="{{ route($route) }}"><i class="fa-solid fa-chevron-right" style="font-size:12.5px"></i> {{ $label }}</a>
                             @else
-                                <span class="muted"><i class="fa-solid fa-lock" style="font-size:.65rem"></i> {{ $label }}</span>
+                                <span class="muted"><i class="fa-solid fa-lock" style="font-size:12.5px"></i> {{ $label }}</span>
                             @endcan
                         @endforeach
                     </div>

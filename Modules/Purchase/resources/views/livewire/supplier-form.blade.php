@@ -1,5 +1,4 @@
 @php
-    $grid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px 16px';
     $ro = $readOnly;
     $input = fn (string $field, string $label, int $max = 100, string $type = 'text', bool $required = false, string $span = '') =>
         '<div class="form-group"'.($span ? ' style="grid-column:'.$span.'"' : '').'><label>'.e($label).($required ? ' *' : '').'</label>'
@@ -9,35 +8,32 @@
         '<div class="form-group"><label>'.e($label).'</label><select class="form-control" wire:model="form.'.$field.'"'.($ro ? ' disabled' : '').'><option value="">—</option>'
         .collect($options)->map(fn ($n, $v) => '<option value="'.e($v).'">'.e($n).'</option>')->implode('').'</select></div>';
 @endphp
-<div x-data="{ tab: 'basic' }">
+<div>
     <div class="toolbar" style="margin-bottom:16px;justify-content:space-between">
         <a href="{{ route('purchase.suppliers.index') }}" class="btn btn-outline btn-sm"><i class="fa-solid fa-arrow-left"></i> Back to suppliers</a>
-        @if ($supplier)<span class="badge badge-gray" style="font-size:.85rem">Supplier code {{ $supplier->code }}</span>@endif
+        @if ($supplier)<span class="badge badge-gray" style="font-size:13px">Supplier code {{ $supplier->code }}</span>@endif
     </div>
     @if (session('status'))<div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ session('status') }}</div>@endif
     @if ($errors->any())<div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ $errors->first() }}</div>@endif
 
     <div class="card">
-        <div class="card-header" style="gap:6px;justify-content:flex-start;flex-wrap:wrap">
-            @foreach (['basic' => 'Basic details', 'address' => 'Address & communication', 'contacts' => 'Contacts', 'terms' => 'Commercial terms', 'bank' => 'Statutory & banking'] as $k => $label)
-                <button type="button" class="btn btn-sm" x-on:click="tab = '{{ $k }}'" :class="tab === '{{ $k }}' ? 'btn-accent' : 'btn-outline'">{{ $label }}</button>
-            @endforeach
-        </div>
         <div class="card-body">
-            <div x-show="tab === 'basic'" style="{{ $grid }}">
-                {!! $input('name', 'Supplier name', 150, 'text', true, '1/-1') !!}
+            <h3 class="form-section"><i class="fa-solid fa-id-card"></i> Basic details</h3>
+            <div class="fgrid">
+                {!! $input('name', 'Supplier name', 150, 'text', true, 'span 2') !!}
                 {!! $select('classification', 'Supplier class *', config('fcc_purchase.supplier_classes')) !!}
                 {!! $select('status', 'Status *', config('fcc_purchase.supplier_statuses')) !!}
                 {!! $input('min_order_value', 'Minimum order value', 0, 'number') !!}
                 {!! $input('last_audit_date', 'Last audit date', 0, 'date') !!}
-                {!! $input('scope', 'Supplier scope', 255, 'text', false, '1/-1') !!}
+                {!! $input('scope', 'Supplier scope', 255, 'text', false, 'span 2') !!}
                 <div class="toolbar" style="grid-column:1/-1">
                     <label class="form-check"><input type="checkbox" wire:model="form.is_approved" @disabled($ro)> <span>Approved supplier</span></label>
                     <label class="form-check"><input type="checkbox" wire:model="form.is_inactive" @disabled($ro)> <span>Inactive</span></label>
                     <label class="form-check"><input type="checkbox" wire:model="form.end_user_details_required" @disabled($ro)> <span>End user details required on POs</span></label>
                 </div>
             </div>
-            <div x-show="tab === 'address'" x-cloak style="{{ $grid }}">
+            <h3 class="form-section"><i class="fa-solid fa-location-dot"></i> Address & communication</h3>
+            <div class="fgrid">
                 {!! $input('address', 'Address', 255, 'text', true, '1/-1') !!}
                 {!! $input('city', 'Location / city', 60, 'text', true) !!}
                 {!! $input('state', 'State', 60) !!}
@@ -48,7 +44,8 @@
                 {!! $input('email', 'Email', 150) !!}
                 {!! $input('website', 'Website', 150) !!}
             </div>
-            <div x-show="tab === 'contacts'" x-cloak>
+            <h3 class="form-section"><i class="fa-solid fa-address-book"></i> Contacts</h3>
+            <div>
                 <table class="list">
                     <thead><tr><th>Name *</th><th>Designation</th><th>Mobile</th><th>Email</th><th></th></tr></thead>
                     <tbody>
@@ -65,7 +62,8 @@
                 @error('contacts')<span class="error">{{ $message }}</span>@enderror
                 @unless ($ro)<button type="button" class="btn btn-outline btn-sm" style="margin-top:8px" wire:click="addContact"><i class="fa-solid fa-plus"></i> Add contact</button>@endunless
             </div>
-            <div x-show="tab === 'terms'" x-cloak style="{{ $grid }}">
+            <h3 class="form-section"><i class="fa-solid fa-handshake"></i> Commercial terms</h3>
+            <div class="fgrid">
                 {!! $select('price_basis_id', 'Price basis', $priceBases) !!}
                 {!! $input('price_basis_location', 'Price basis location', 40) !!}
                 {!! $select('payment_terms_id', 'Payment terms', $paymentTerms) !!}
@@ -80,7 +78,8 @@
                 {!! $input('despatch_instruction', 'Despatch instruction', 150, 'text', false, '1/-1') !!}
                 {!! $input('special_instruction', 'Special instruction', 150, 'text', false, '1/-1') !!}
             </div>
-            <div x-show="tab === 'bank'" x-cloak style="{{ $grid }}">
+            <h3 class="form-section"><i class="fa-solid fa-building-columns"></i> Statutory & banking</h3>
+            <div class="fgrid">
                 {!! $input('gst_no', 'GST no', 20) !!}
                 {!! $input('pan_no', 'PAN no', 12) !!}
                 {!! $input('cin_no', 'CIN no', 25) !!}

@@ -27,8 +27,9 @@ class DashboardTest extends TestCase
             ->assertSee('href="'.route('bom.part-codes').'"', false)
             ->assertSee('href="'.route('planning.schedules.index').'"', false)
             ->assertSee('open work orders')
-            ->assertDontSee('Supplier Master')
-            ->assertDontSee('Purchasing')
+            ->assertSee('Purchasing')->assertSee('POs awaiting approval')
+            ->assertDontSee('Kitting')
+            ->assertDontSee('Valve Test Certification')
             ->assertDontSee('Engineering review')
             ->assertDontSee('Standard Tables');
     }

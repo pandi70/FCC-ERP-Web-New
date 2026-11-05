@@ -49,8 +49,8 @@
                 @if ($cr->rework)<p class="wb-sub" style="color:#b91c1c"><strong>Returned for rework:</strong> {{ $cr->rework_reason }}</p>@endif
             </div>
             <div class="toolbar">
-                <span class="badge {{ $stageBadge[$cr->stage][0] }}" style="font-size:.8rem">{{ $stageBadge[$cr->stage][1] }}</span>
-                <span class="badge badge-gray" style="font-size:.8rem">{{ $cr->issue_no ? 'Approved issue '.$cr->issue_no : 'No issue yet' }}</span>
+                <span class="badge {{ $stageBadge[$cr->stage][0] }}" style="font-size:13px">{{ $stageBadge[$cr->stage][1] }}</span>
+                <span class="badge badge-gray" style="font-size:13px">{{ $cr->issue_no ? 'Approved issue '.$cr->issue_no : 'No issue yet' }}</span>
             </div>
         </div>
 
@@ -88,7 +88,7 @@
 
             {{-- 2. REVISION CONTROL --}}
             <div x-show="tab === 'revision'" class="card-body">
-                <h3 style="font-size:.85rem;margin-bottom:6px">CR revision history</h3>
+                <h3 style="font-size:13px;margin-bottom:6px">CR revision history</h3>
                 <table class="list" style="margin-bottom:16px">
                     <thead><tr><th>Issue</th><th>Issue date</th><th>Description of change</th><th>Clauses</th><th>Prepared by</th><th>Approved by</th></tr></thead>
                     <tbody>
@@ -101,7 +101,7 @@
                     </tbody>
                 </table>
                 <div class="toolbar" style="justify-content:space-between;margin-bottom:6px">
-                    <h3 style="font-size:.85rem">Reference document revision control</h3>
+                    <h3 style="font-size:13px">Reference document revision control</h3>
                     @if ($editable)<button type="button" class="btn btn-outline btn-sm" wire:click="addRow('documents')"><i class="fa-solid fa-plus"></i> Add document</button>@endif
                 </div>
                 <div class="table-wrap">
@@ -139,7 +139,7 @@
                 <div x-show="tech === 'serials'">
                     @if ($editable) @include($tick, ['code' => '1a']) @endif
                     <div class="toolbar" style="justify-content:space-between;margin-bottom:6px">
-                        <h3 style="font-size:.85rem">Line items (valve qty must total {{ $wo->valve_qty }}, spare qty {{ $wo->spare_qty }})</h3>
+                        <h3 style="font-size:13px">Line items (valve qty must total {{ $wo->valve_qty }}, spare qty {{ $wo->spare_qty }})</h3>
                         @if ($editable)
                             <div class="toolbar">
                                 <a href="{{ route('sales.croe.template', $wo) }}" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-excel"></i> Download Valve_Spec template</a>
@@ -177,7 +177,7 @@
                         <div class="form-actions" style="margin-top:10px"><button type="button" class="btn btn-accent" wire:click="generateSerials"><i class="fa-solid fa-barcode"></i> Generate / update serial numbers</button></div>
                     @endif
 
-                    <h3 style="font-size:.85rem;margin:14px 0 6px">Serial numbers ({{ $wo->lines->count() }})</h3>
+                    <h3 style="font-size:13px;margin:14px 0 6px">Serial numbers ({{ $wo->lines->count() }})</h3>
                     <div class="table-wrap">
                         <table class="list">
                             <thead><tr><th>Serial no</th><th>Type</th><th>Tag / part no</th><th>Description</th><th>Size / class / model</th><th>Body / trim</th><th class="num">Qty</th><th>Spec rev</th><th>CR issue</th><th>Spec</th></tr></thead>
@@ -300,7 +300,7 @@
             {{-- 4. LEGAL --}}
             <div x-show="tab === 'legal'" class="card-body">
                 @if ($editable) @include($tick, ['code' => '2a']) @endif
-                <h3 style="font-size:.85rem;margin-bottom:6px">Legal requirements *</h3>
+                <h3 style="font-size:13px;margin-bottom:6px">Legal requirements *</h3>
                 <div class="perm-grid" style="grid-template-columns:repeat(auto-fill,minmax(140px,1fr));margin-bottom:12px">
                     @foreach ($legalFlagList as $key => $label)
                         <label class="form-check"><input type="checkbox" wire:model="legalFlags" value="{{ $key }}"> <span>{{ $label }}</span></label>
@@ -376,7 +376,7 @@
 
                 <div x-show="comm === 'ld'">
                     @if ($editable) @include($tick, ['code' => '4a']) @endif
-                    <h3 style="font-size:.85rem;margin-bottom:6px">Liquidated damages (%)</h3>
+                    <h3 style="font-size:13px;margin-bottom:6px">Liquidated damages (%)</h3>
                     <div class="form-grid">
                         @foreach (['ld_supply_limit' => 'Supply - limit', 'ld_supply_undelivered' => 'Supply - undelivered portion', 'ld_supply_full_order' => 'Supply - full order',
                                    'ld_doc_limit' => 'Documents - limit', 'ld_doc_undelivered' => 'Documents - undelivered portion', 'ld_doc_full_order' => 'Documents - full order'] as $f => $label)
@@ -392,7 +392,7 @@
                         </div>
                     </div>
                     <div class="toolbar" style="justify-content:space-between;margin:6px 0">
-                        <h3 style="font-size:.85rem">Other charges</h3>
+                        <h3 style="font-size:13px">Other charges</h3>
                         @if ($editable && count($rows['charges'] ?? []) < 3)<button type="button" class="btn btn-outline btn-sm" wire:click="addRow('charges')"><i class="fa-solid fa-plus"></i> Add charge</button>@endif
                     </div>
                     <table class="list">
@@ -430,7 +430,7 @@
                         @endforeach
                     </div>
                     <div class="toolbar" style="justify-content:space-between;margin:6px 0">
-                        <h3 style="font-size:.85rem">Milestone payments (total {{ $milestoneTotal }}%)</h3>
+                        <h3 style="font-size:13px">Milestone payments (total {{ $milestoneTotal }}%)</h3>
                         @if ($editable)<button type="button" class="btn btn-outline btn-sm" wire:click="addRow('milestones')"><i class="fa-solid fa-plus"></i> Add milestone</button>@endif
                     </div>
                     <div class="table-wrap">
@@ -568,7 +568,7 @@
                         <div class="form-group"><label class="form-label">Sold to - kind attention</label><input type="text" class="form-control" wire:model="form.sold_to_attention"></div>
                     </div>
                     <div class="toolbar" style="justify-content:space-between;margin:6px 0">
-                        <h3 style="font-size:.85rem">Ship to addresses (A-D) *</h3>
+                        <h3 style="font-size:13px">Ship to addresses (A-D) *</h3>
                         @if ($editable && count($rows['shipTo'] ?? []) < 4)<button type="button" class="btn btn-outline btn-sm" wire:click="addRow('shipTo')"><i class="fa-solid fa-plus"></i> Add ship-to</button>@endif
                     </div>
                     <table class="list">

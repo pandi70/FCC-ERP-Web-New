@@ -2,6 +2,7 @@
 
 namespace Modules\Purchase\Livewire;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
@@ -35,7 +36,7 @@ class PriceList extends Component
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('part_number', 'like', "%{$term}%")
                 ->orWhereHas('supplier', fn ($s) => $s->where('name', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%"))))
             ->orderBy('part_number')->paginate(50);
-        $descriptions = \Illuminate\Support\Facades\DB::table('bom_part_numbers')->whereIn('part_number', $prices->pluck('part_number'))->pluck('description', 'part_number');
+        $descriptions = DB::table('bom_part_numbers')->whereIn('part_number', $prices->pluck('part_number'))->pluck('description', 'part_number');
 
         return view('purchase::livewire.price-list', ['prices' => $prices, 'descriptions' => $descriptions, 'currencies' => $lookups->metaField('currency', 'code')]);
     }

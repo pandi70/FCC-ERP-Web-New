@@ -35,6 +35,7 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer(['layouts.app', 'home'], function ($view) {
             $view->with('menu', app(Menu::class)->for(auth()->user()))
+                ->with('moduleName', app(Menu::class)->moduleName())
                 ->with('unitName', app(UnitContext::class)->name());
         });
     }

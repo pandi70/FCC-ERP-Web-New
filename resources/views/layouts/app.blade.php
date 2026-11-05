@@ -30,7 +30,7 @@
     </a>
 
     <nav class="sidebar-nav">
-        <a href="{{ route('home') }}" class="nav-item" style="margin-top:6px">
+        <a href="{{ route('home') }}" class="nav-item">
             <span class="nav-icon"><i class="fa-solid fa-house"></i></span> Home (all modules)
         </a>
 
@@ -50,7 +50,10 @@
     <header class="topbar">
         <div class="topbar-left">
             <button type="button" class="topbar-hamburger" id="menuToggle" aria-label="Show or hide menu"><i class="fa-solid fa-bars"></i></button>
-            <span class="topbar-title">{{ $title ?? 'Dashboard' }}</span>
+            <div class="topbar-titles">
+                <span class="topbar-crumb"><a href="{{ route('home') }}">Home</a>@if ($moduleName)<i class="fa-solid fa-chevron-right"></i>{{ $moduleName }}@endif</span>
+                <span class="topbar-title">{{ $title ?? 'Dashboard' }}</span>
+            </div>
         </div>
         <div class="topbar-right">
             <div class="unit-chip" title="Working unit"><i class="fa-solid fa-industry"></i> <span>{{ $unitName }}</span></div>
@@ -123,6 +126,7 @@
         });
     })();
 </script>
+<script src="{{ asset('js/fcc.js') }}?v={{ @filemtime(public_path('js/fcc.js')) }}"></script>
 @livewireScripts
 </body>
 </html>

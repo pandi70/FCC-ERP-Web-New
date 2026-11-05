@@ -9,7 +9,7 @@
         @if ($quote)
             <div class="toolbar">
                 @if ($quote->is_draft)
-                    <span class="badge badge-red" style="font-size:.8rem">Draft (not yet saved as a quote)</span>
+                    <span class="badge badge-red" style="font-size:13px">Draft (not yet saved as a quote)</span>
                 @endif
                 @if ($quote->workOrder)
                     <a href="{{ route('sales.oa.edit', $quote->workOrder) }}" class="btn btn-sm btn-edit"><i class="fa-solid fa-file-signature"></i> WO {{ $quote->workOrder->wo_no }}</a>
@@ -38,7 +38,7 @@
         <fieldset @disabled($readOnly) style="border:0">
             {{-- GENERAL --}}
             <div x-show="tab === 'general'" class="card-body">
-                <h3 class="muted" style="font-size:.74rem;text-transform:uppercase;margin-bottom:8px">Enquiry</h3>
+                <h3 class="muted" style="font-size:12.5px;text-transform:uppercase;margin-bottom:8px">Enquiry</h3>
                 <div class="form-grid">
                     @foreach ([$sel('proposal_type_id', $lists['quote_type'], 'Proposal type', true), $sel('trade_type_id', $lists['trade_type'], 'Export / domestic', true),
                                $sel('enquiry_type_id', $lists['order_type'], 'Type of order', true), $sel('mode_of_enquiry_id', $lists['mode'], 'Mode of enquiry', true),
@@ -78,7 +78,7 @@
                     </div>
                 </div>
 
-                <h3 class="muted" style="font-size:.74rem;text-transform:uppercase;margin:6px 0 8px">Customer, EPC, end user</h3>
+                <h3 class="muted" style="font-size:12.5px;text-transform:uppercase;margin:6px 0 8px">Customer, EPC, end user</h3>
                 <div class="form-grid">
                     <div class="form-group">
                         <label class="form-label">Customer *</label>
@@ -116,7 +116,7 @@
                     @endcan
                 </div>
 
-                <h3 class="muted" style="font-size:.74rem;text-transform:uppercase;margin:6px 0 8px">Team</h3>
+                <h3 class="muted" style="font-size:12.5px;text-transform:uppercase;margin:6px 0 8px">Team</h3>
                 <div class="form-grid">
                     @foreach (['application_engineer_id' => 'Application engineer *', 'team_leader_id' => 'Application team leader', 'external_sales_id' => 'External sales'] as $field => $label)
                         <div class="form-group">
@@ -130,7 +130,7 @@
                     @endforeach
                 </div>
 
-                <h3 class="muted" style="font-size:.74rem;text-transform:uppercase;margin:6px 0 8px">Submission and status</h3>
+                <h3 class="muted" style="font-size:12.5px;text-transform:uppercase;margin:6px 0 8px">Submission and status</h3>
                 <div class="form-grid">
                     @foreach ([$sel('submission_type_id', $lists['submission'], 'Submission type'), $sel('enquiry_status_id', $lists['status'], 'Enquiry status', true),
                                $sel('delay_reason_id', $lists['lost_reason'], 'Reason for delay'), $sel('order_expected_id', $lists['yes_no_tba'], 'Order expected'),
@@ -227,7 +227,7 @@
                     </div>
                 </div>
 
-                <h3 class="muted" style="font-size:.74rem;text-transform:uppercase;margin:6px 0 8px">Certifications</h3>
+                <h3 class="muted" style="font-size:12.5px;text-transform:uppercase;margin:6px 0 8px">Certifications</h3>
                 <div class="perm-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:14px">
                     @foreach ($certificationList as $key => $label)
                         <label class="form-check"><input type="checkbox" wire:model="certifications" value="{{ $key }}"> <span>{{ $label }}</span></label>
@@ -237,7 +237,7 @@
                 <div class="dash-bottom-grid" style="grid-template-columns:1fr 1fr">
                     <div>
                         <div class="toolbar" style="justify-content:space-between;margin-bottom:6px">
-                            <h3 style="font-size:.85rem">Quantity by series</h3>
+                            <h3 style="font-size:13px">Quantity by series</h3>
                             @unless ($readOnly)<button type="button" class="btn btn-outline btn-sm" wire:click="addSeries"><i class="fa-solid fa-plus"></i> Add</button>@endunless
                         </div>
                         <table class="list">
@@ -263,7 +263,7 @@
                     </div>
                     <div>
                         <div class="toolbar" style="justify-content:space-between;margin-bottom:6px">
-                            <h3 style="font-size:.85rem">Payment terms (total {{ $paymentTotal }}%)</h3>
+                            <h3 style="font-size:13px">Payment terms (total {{ $paymentTotal }}%)</h3>
                             @unless ($readOnly)<button type="button" class="btn btn-outline btn-sm" wire:click="addPaymentTerm"><i class="fa-solid fa-plus"></i> Add</button>@endunless
                         </div>
                         @error('paymentTerms') <span class="error">{{ $message }}</span> @enderror

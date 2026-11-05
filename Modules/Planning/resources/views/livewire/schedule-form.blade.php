@@ -33,10 +33,10 @@
         </div>
         <div class="toolbar">
             @if ($schedule)
-                <span class="badge {{ $statusBadge[$schedule->status][0] }}" style="font-size:.8rem">{{ $statusBadge[$schedule->status][1] }}</span>
-                <span class="badge badge-gray" style="font-size:.8rem">{{ $schedule->issue_no ? 'Issue '.$schedule->issue_no : 'Not released yet' }}</span>
+                <span class="badge {{ $statusBadge[$schedule->status][0] }}" style="font-size:13px">{{ $statusBadge[$schedule->status][1] }}</span>
+                <span class="badge badge-gray" style="font-size:13px">{{ $schedule->issue_no ? 'Issue '.$schedule->issue_no : 'Not released yet' }}</span>
             @else
-                <span class="badge badge-gray" style="font-size:.8rem">Not planned</span>
+                <span class="badge badge-gray" style="font-size:13px">Not planned</span>
             @endif
         </div>
     </div>

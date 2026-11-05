@@ -36,11 +36,11 @@ class PurchaseOrder extends Model
     protected function casts(): array
     {
         return [
-            'po_date' => 'date', 'quote_date' => 'date', 'approved_at' => 'datetime', 'sent_at' => 'datetime',
+            'po_date' => 'date', 'amended_on' => 'date', 'quote_date' => 'date', 'approved_at' => 'datetime', 'sent_at' => 'datetime',
             'cgst' => 'decimal:2', 'sgst' => 'decimal:2', 'igst' => 'decimal:2', 'tcs' => 'decimal:3',
             'freight_value' => 'decimal:2', 'packing_value' => 'decimal:2', 'total_value' => 'decimal:2',
-            'development' => 'boolean', 'sample_order' => 'boolean', 'new_product_development' => 'boolean', 'premium_po' => 'boolean',
-            'extra' => 'array',
+            'development' => 'boolean', 'sample_order' => 'boolean', 'new_product_development' => 'boolean', 'premium_po' => 'boolean', 'direct_p_part' => 'boolean',
+            'extra' => 'array', 'amend_flags' => 'array',
         ];
     }
 

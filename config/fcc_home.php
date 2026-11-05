@@ -51,11 +51,18 @@ return [
     [
         'title' => 'Materials Management',
         'sections' => [
-            ['title' => 'Purchasing', 'items' => [
-                ['label' => 'Supplier Master'], ['label' => 'Vendor Part Assignment'], ['label' => 'Supplier Order Placement'],
-                ['label' => 'Sub-contract Order Placement'], ['label' => 'Sample development order'], ['label' => 'Bill passing & Cost Control'],
-                ['label' => 'Supplier NC'], ['label' => 'Supplier Quality'],
-            ]],
+            ['title' => 'Purchasing', 'route' => 'purchase.orders.index', 'permission' => 'purchase.orders.view',
+                'icon' => 'fa-solid fa-file-invoice-dollar', 'color' => '#0d9488', 'stat' => 'po_awaiting_approval',
+                'description' => 'Suppliers, supplier prices and lead times, purchase orders and their approval.',
+                'items' => [
+                    ['label' => 'Supplier Master', 'route' => 'purchase.suppliers.index', 'permission' => 'purchase.suppliers.view'],
+                    ['label' => 'Supplier Price & Leadtime', 'route' => 'purchase.prices.index', 'permission' => 'purchase.suppliers.view'],
+                    ['label' => 'Vendor Part Assignment'],
+                    ['label' => 'Supplier Order Placement', 'route' => 'purchase.orders.index', 'permission' => 'purchase.orders.view'],
+                    ['label' => 'PO Approval', 'route' => 'purchase.approvals', 'permission' => 'purchase.orders.approve'],
+                    ['label' => 'Sub-contract Order Placement'], ['label' => 'Sample development order'], ['label' => 'Bill passing & Cost Control'],
+                    ['label' => 'Supplier NC'], ['label' => 'Supplier Quality'],
+                ]],
             ['title' => 'Kitting', 'items' => [['label' => 'Shortage Reports & Expediting'], ['label' => 'Stock Closing, Stock Verification']]],
         ],
     ],

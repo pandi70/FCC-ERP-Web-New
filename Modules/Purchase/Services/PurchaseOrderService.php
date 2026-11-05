@@ -25,7 +25,7 @@ class PurchaseOrderService
         'ship_company', 'ship_address1', 'ship_address2', 'ship_city', 'ship_state', 'ship_pincode', 'ship_country',
         'price_basis_id', 'price_basis_location', 'payment_terms_id', 'insurance_id', 'freight_id', 'freight_value', 'packing_id', 'packing_value',
         'freight_forwarder', 'despatch_instruction', 'special_instruction', 'place_of_delivery', 'mode_of_transport', 'test_certificate',
-        'cgst', 'sgst', 'igst', 'tcs', 'notes', 'development', 'sample_order', 'new_product_development', 'premium_po',
+        'cgst', 'sgst', 'igst', 'tcs', 'notes', 'development', 'sample_order', 'new_product_development', 'premium_po', 'direct_p_part',
     ];
 
     public function __construct(private LookupService $lookups) {}
@@ -86,7 +86,7 @@ class PurchaseOrderService
     }
 
     /** Amend an approved PO: a new PO number with the next -NN, approval again; the old one is kept as "amended". */
-    public function amend(PurchaseOrder $order, array $header, array $lines, array $confirm, string $reason, User $by): PurchaseOrder
+    public function amend(PurchaseOrder $order, array $header, array $lines, array $confirm, string $reason, User $by, ?int $reasonCode = null): PurchaseOrder
     {
         if (! $order->amendable()) {
             throw ValidationException::withMessages(['po' => 'Only an approved PO can be amended.']);
@@ -97,12 +97,13 @@ class PurchaseOrderService
         $header['po_type'] = $order->po_type;
         $this->check($header, $lines, $confirm);
 
-        return DB::transaction(function () use ($order, $header, $lines, $reason, $by) {
+        return DB::transaction(function () use ($order, $header, $lines, $reason, $by, $reasonCode) {
             $next = (int) PurchaseOrder::where('base_no', $order->base_no)->max('amendment_no') + 1;
             $new = new PurchaseOrder;
-            $new->fill(array_intersect_key($header, array_flip(self::FIELDS)) + ['amend_reason' => trim($reason)]);
+            $new->fill(array_intersect_key($header, array_flip(self::FIELDS)) + ['amend_reason' => trim($reason), 'amend_reason_code' => $reasonCode,
+                'amend_flags' => $this->amendFlags($order, $header, $lines)]);
             $new->forceFill(['unit' => $order->unit, 'po_no' => $order->base_no.'-'.str_pad((string) $next, 2, '0', STR_PAD_LEFT), 'base_no' => $order->base_no,
-                'amendment_no' => $next, 'status' => 'open', 'approval_status' => PurchaseOrder::REQUESTED,
+                'amendment_no' => $next, 'amended_on' => now()->toDateString(), 'status' => 'open', 'approval_status' => PurchaseOrder::REQUESTED,
                 'created_by' => $by->id, 'created_by_code' => $by->empcode ?: $by->username])->save();
             $this->writeLines($new, $lines);
             $order->forceFill(['status' => 'amended'])->save();
@@ -111,12 +112,49 @@ class PurchaseOrderService
         });
     }
 
+    /**
+     * What an amendment changes (desktop Pur_POAmendHistory QtyFlag, PriceFlag, DelDateFlag, PONotesFlag, TndCFlag).
+     *
+     * @return list<string>
+     */
+    public function amendFlags(PurchaseOrder $order, array $header, array $lines): array
+    {
+        $old = $order->lines()->get()->keyBy('part_number');
+        $flags = [];
+        foreach ($lines as $l) {
+            $o = $old[$l['part_number']] ?? null;
+            if ($o === null || (float) $o->qty !== (float) $l['qty']) {
+                $flags['qty'] = true;
+            }
+            if ($o !== null && (float) $o->unit_value !== (float) $l['unit_value']) {
+                $flags['price'] = true;
+            }
+            if ($o !== null && $o->due_date->format('Y-m-d') !== (string) $l['due_date']) {
+                $flags['delivery_date'] = true;
+            }
+        }
+        if (count($lines) !== $old->count()) {
+            $flags['qty'] = true;
+        }
+        if (trim((string) ($header['notes'] ?? '')) !== trim((string) $order->notes)) {
+            $flags['notes'] = true;
+        }
+        foreach (['price_basis_id', 'price_basis_location', 'payment_terms_id', 'insurance_id', 'freight_id', 'packing_id', 'freight_forwarder', 'despatch_instruction',
+            'special_instruction', 'place_of_delivery', 'mode_of_transport', 'test_certificate', 'cgst', 'sgst', 'igst', 'tcs'] as $field) {
+            if ((string) ($header[$field] ?? '') !== (string) ($order->{$field} ?? '') && ! (is_numeric($header[$field] ?? null) && (float) $header[$field] === (float) $order->{$field})) {
+                $flags['terms'] = true;
+            }
+        }
+
+        return array_keys($flags);
+    }
+
     public function approve(PurchaseOrder $order, User $by): PurchaseOrder
     {
         if ($order->status !== 'open' || $order->approval_status !== PurchaseOrder::REQUESTED) {
             throw ValidationException::withMessages(['po' => 'PO already approved.']);
         }
-        $order->forceFill(['approval_status' => PurchaseOrder::APPROVED, 'approved_by' => $by->id, 'approved_at' => now()])->save();
+        $order->forceFill(['approval_status' => PurchaseOrder::APPROVED, 'approved_by' => $by->id, 'approved_by_code' => $by->empcode ?: null, 'approved_at' => now()])->save();
 
         return $order;
     }
@@ -220,7 +258,14 @@ class PurchaseOrderService
 
     private function writeLines(PurchaseOrder $order, array $lines): void
     {
-        $descriptions = DB::table('bom_part_numbers')->whereIn('part_number', array_column($lines, 'part_number'))->get(['part_number', 'description', 'uom'])->keyBy('part_number');
+        $parts = array_column($lines, 'part_number');
+        $descriptions = DB::table('bom_part_numbers')->whereIn('part_number', $parts)->get(['part_number', 'description', 'uom'])->keyBy('part_number');
+        // Weight-based price of the supplier's price list (desktop VenInvPartMaster Weight, Rateperkg)
+        $rates = DB::table('pur_supplier_prices')->where('supplier_id', $order->supplier_id)->whereIn('part_number', $parts)->where('rate_per_kg', '>', 0)
+            ->get(['part_number', 'weight', 'rate_per_kg'])->keyBy('part_number');
+        // Direct P part: the raw material the supplier buys = the part's BOM tree items (desktop POMpartdirect)
+        $rawMaterials = $order->direct_p_part ? DB::table('bom_tree_items')->whereIn('parent_part_number', $parts)->whereColumn('child_part_number', '!=', 'parent_part_number')
+            ->orderBy('order_by')->get(['parent_part_number', 'child_part_number'])->groupBy('parent_part_number') : collect();
         $total = '0';
         foreach (array_values($lines) as $n => $line) {
             $value = Money::lineValue((string) $line['qty'], (string) $line['unit_value'], '0');
@@ -228,6 +273,8 @@ class PurchaseOrderService
             $order->lines()->create([
                 'line_no' => $n + 1, 'part_number' => $line['part_number'], 'qty' => $line['qty'], 'unit_value' => $line['unit_value'], 'total_value' => $value,
                 'due_date' => $line['due_date'], 'description' => $descriptions[$line['part_number']]->description ?? null, 'uom' => $descriptions[$line['part_number']]->uom ?? null,
+                'weight' => $rates[$line['part_number']]->weight ?? null, 'rate_per_kg' => $rates[$line['part_number']]->rate_per_kg ?? null,
+                'rm_part_numbers' => ($rm = $rawMaterials->get($line['part_number'])) ? $rm->pluck('child_part_number')->unique()->values()->all() : null,
             ]);
         }
         $order->forceFill(['total_value' => $total])->save();

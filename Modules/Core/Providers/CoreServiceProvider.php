@@ -5,6 +5,7 @@ namespace Modules\Core\Providers;
 use App\Support\ModuleServiceProvider;
 use Livewire\Livewire;
 use Modules\Core\Console\ImportCustomers;
+use Modules\Core\Console\ImportEmployees;
 use Modules\Core\Console\ImportLookup;
 use Modules\Core\Livewire\CustomerForm;
 use Modules\Core\Livewire\CustomerList;
@@ -49,7 +50,7 @@ class CoreServiceProvider extends ModuleServiceProvider
         Livewire::component('core.role-form', RoleForm::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportCustomers::class, ImportLookup::class]);
+            $this->commands([ImportCustomers::class, ImportEmployees::class, ImportLookup::class]);
         }
     }
 }

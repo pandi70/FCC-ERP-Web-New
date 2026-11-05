@@ -15,6 +15,8 @@ use Illuminate\Support\Str;
  */
 class Menu
 {
+    private const NAMES = ['core' => 'Administration', 'sales' => 'Sales', 'planning' => 'Planning', 'bom' => 'Bill of Materials', 'purchase' => 'Purchase'];
+
     /**
      * @return array<int, array{title: string, items: array<int, array{label: string, icon: string, url: string, active: bool}>}>
      */
@@ -55,6 +57,14 @@ class Menu
         }
 
         return $groups;
+    }
+
+    /** Name of the module the current screen belongs to (topbar breadcrumb), or null. */
+    public function moduleName(): ?string
+    {
+        $key = $this->currentModule(config('fcc_menu', []));
+
+        return $key === null ? null : (self::NAMES[$key] ?? ucfirst($key));
     }
 
     /** Key of the module the current screen belongs to, or null when none does. */

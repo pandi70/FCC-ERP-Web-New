@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\View\View;
+use Modules\Purchase\Models\PurchaseOrder;
 use Modules\Sales\Models\ContractReview;
 use Modules\Sales\Models\Quote;
 use Modules\Sales\Models\WorkOrder;
@@ -63,6 +64,8 @@ class DashboardController extends Controller
                 ->count(), 'label' => 'waiting for planning'],
             'part_codes' => ['value' => DB::table('bom_part_codes')->count(), 'label' => 'part codes'],
             'open_quotes' => ['value' => Quote::query()->inCurrentUnit()->where('is_draft', false)->whereDoesntHave('workOrder')->count(), 'label' => 'quotes without an order'],
+            'po_awaiting_approval' => ['value' => PurchaseOrder::query()->inCurrentUnit()->where('status', 'open')
+                ->where('approval_status', 'requested')->count(), 'label' => 'POs awaiting approval'],
             'active_users' => ['value' => User::where('is_active', true)->count(), 'label' => 'active users'],
             default => null,
         };

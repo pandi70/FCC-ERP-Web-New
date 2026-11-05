@@ -42,7 +42,7 @@
             @endif
         </div>
         @if ($approval)
-            <div class="toolbar"><span class="badge {{ $statusBadge[$record->approval_status][0] ?? 'badge-gray' }}" style="font-size:.8rem">{{ $statusBadge[$record->approval_status][1] ?? $record->approval_status }}</span></div>
+            <div class="toolbar"><span class="badge {{ $statusBadge[$record->approval_status][0] ?? 'badge-gray' }}" style="font-size:13px">{{ $statusBadge[$record->approval_status][1] ?? $record->approval_status }}</span></div>
         @endif
     </div>
 
@@ -81,7 +81,7 @@
                 <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px 18px">
                     @foreach ($fields as $column => $label)
                         @if (! in_array($column, $skip, true) && property_exists($record, $column))
-                            <div><div class="muted" style="font-size:.75rem">{{ $label }}</div>
+                            <div><div class="muted" style="font-size:12.5px">{{ $label }}</div>
                                 <div>{{ $value($record->{$column}) }} @if (isset($names[$column]))<span class="muted">({{ $names[$column] }})</span>@endif</div></div>
                         @endif
                     @endforeach
@@ -153,7 +153,7 @@
                     <p class="muted" style="margin-bottom:6px">{{ $table }}</p>
                     <div class="form-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px 18px;margin-bottom:12px">
                         @foreach ($columns as $column => $v)
-                            <div><div class="muted" style="font-size:.75rem">{{ $column }}</div><div>{{ is_scalar($v) ? $v : json_encode($v) }}</div></div>
+                            <div><div class="muted" style="font-size:12.5px">{{ $column }}</div><div>{{ is_scalar($v) ? $v : json_encode($v) }}</div></div>
                         @endforeach
                     </div>
                 @endforeach

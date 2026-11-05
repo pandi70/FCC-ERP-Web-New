@@ -1,6 +1,5 @@
 @php
     $f = $form;
-    $grid = 'display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px 16px';
     $select = function (string $model, array $options, string $placeholder = '—') {
         $html = '<select class="form-control" wire:model.live="'.$model.'"><option value="">'.e($placeholder).'</option>';
         foreach ($options as $value => $label) {
@@ -23,9 +22,9 @@
         <div class="card-header">
             <h2><i class="{{ $def['icon'] }}"></i>{{ $editing ? 'Modify '.strtolower($def['singular']) : 'New '.strtolower($def['singular']) }}</h2>
             @if ($preview)
-                <span class="badge badge-blue" style="font-size:.8rem">Will be created as <strong>{{ $preview }}</strong></span>
+                <span class="badge badge-blue" style="font-size:13px">Will be created as <strong>{{ $preview }}</strong></span>
             @elseif ($editing)
-                <span class="badge badge-gray" style="font-size:.8rem">{{ $code ?? ($f['part_number'] ?? $f['part_code'] ?? $f['mat_code'] ?? '') }}</span>
+                <span class="badge badge-gray" style="font-size:13px">{{ $code ?? ($f['part_number'] ?? $f['part_code'] ?? $f['mat_code'] ?? '') }}</span>
             @endif
         </div>
         <div class="card-body">
@@ -33,7 +32,7 @@
             {{-- ───────────── Part code ───────────── --}}
             @if ($type === 'part-codes')
                 @unless ($editing)
-                    <div style="{{ $grid }};margin-bottom:12px">
+                    <div class="fgrid" style="margin-bottom:12px">
                         @if ($f['kind'] === 'product')
                             <div class="form-group"><label>Part group *</label>{!! $select('form.part_group', $partGroups) !!}@error('form.part_group')<span class="error">{{ $message }}</span>@enderror</div>
                             <div class="form-group"><label>Component table (Brisch key) *</label>{!! $select('form.component_table', $componentTables, ($f['part_group'] ?? '') === '' ? 'Choose the part group first' : '—') !!}@error('form.component_table')<span class="error">{{ $message }}</span>@enderror</div>
@@ -48,13 +47,13 @@
                     </div>
                 @endunless
                 @if ($f['kind'] === 'customer')
-                    <div style="{{ $grid }};margin-bottom:12px">
+                    <div class="fgrid" style="margin-bottom:12px">
                         <div class="form-group"><label>Customer part number *</label><input type="text" class="form-control" maxlength="28" wire:model="form.customer_part_no">@error('form.customer_part_no')<span class="error">{{ $message }}</span>@enderror</div>
                         <div class="form-group"><label>MRP code</label><input type="text" class="form-control" maxlength="20" wire:model="form.mrp_code"></div>
                         <div class="form-group"><label>Part supplied by</label><input type="text" class="form-control" maxlength="40" wire:model="form.supplied_by"></div>
                     </div>
                 @endif
-                <div style="{{ $grid }}">
+                <div class="fgrid">
                     <div class="form-group" style="grid-column:1/-1"><label>Description *</label><input type="text" class="form-control" maxlength="100" wire:model="form.description">@error('form.description')<span class="error">{{ $message }}</span>@enderror</div>
                     <div class="form-group"><label>Part type *</label>{!! $select('form.part_type', $partTypes) !!}@error('form.part_type')<span class="error">{{ $message }}</span>@enderror</div>
                     <div class="form-group"><label>Unit of measurement *</label>{!! $select('form.uom', array_combine($units, $units)) !!}@error('form.uom')<span class="error">{{ $message }}</span>@enderror</div>
@@ -76,7 +75,7 @@
 
             {{-- ───────────── Material code ───────────── --}}
             @if ($type === 'material-codes')
-                <div style="{{ $grid }};margin-bottom:12px">
+                <div class="fgrid" style="margin-bottom:12px">
                     <div class="form-group"><label>Category *</label>
                         @if ($editing)
                             <input type="text" class="form-control" value="{{ $f['category'] }} - {{ $flags[$f['category']] ?? '' }}" disabled>
@@ -89,7 +88,7 @@
                 </div>
                 @if (in_array($panel, ['machined', 'assembly'], true))
                     <p class="muted" style="margin-bottom:8px">{{ $panel === 'assembly' ? 'Trims M/C material codes that make up the assembly (FP1 to FP4).' : 'Raw material codes for this part (RM1 to RM4).' }}</p>
-                    <div style="{{ $grid }};margin-bottom:12px">
+                    <div class="fgrid" style="margin-bottom:12px">
                         @foreach ([1, 2, 3, 4] as $n)
                             <div class="form-group"><label>{{ $panel === 'assembly' ? 'FP' : 'RM' }}{{ $n }}{{ $n === 1 ? ' *' : '' }}</label>{!! $select('form.sub_material_code'.$n, $subCodes) !!}@error('form.sub_material_code'.$n)<span class="error">{{ $message }}</span>@enderror</div>
                         @endforeach
@@ -100,7 +99,7 @@
                         @endif
                     </div>
                 @else
-                    <div style="{{ $grid }};margin-bottom:12px">
+                    <div class="fgrid" style="margin-bottom:12px">
                         @if ($panel === 'raw')
                             <div class="form-group"><label>Material group</label>{!! $select('form.material_group', $groups) !!}</div>
                         @endif
@@ -124,13 +123,13 @@
                             <div class="form-group"><label>Gasket type</label><input type="text" class="form-control" maxlength="40" wire:model="form.gaskettype"></div>
                         @endif
                     </div>
-                    <div style="{{ $grid }};margin-bottom:12px">
+                    <div class="fgrid" style="margin-bottom:12px">
                         @foreach (['nace' => 'NACE', 'ped' => 'PED', 'api' => 'API', 'impact_test' => 'Impact test'] as $k => $label)
                             <div class="form-group"><label>{{ $label }}</label>{!! $select('form.'.$k, ['1' => 'Yes', '0' => 'No']) !!}</div>
                         @endforeach
                     </div>
                 @endif
-                <div style="{{ $grid }}">
+                <div class="fgrid">
                     <div class="form-group" style="grid-column:1/-1"><label>Material description *</label><input type="text" class="form-control" maxlength="150" wire:model="form.description">@error('form.description')<span class="error">{{ $message }}</span>@enderror</div>
                     <div class="form-group" style="grid-column:1/-1"><label>Additional description</label><input type="text" class="form-control" maxlength="150" wire:model="form.add_description"></div>
                     <div class="form-group"><label>Reference document</label><input type="text" class="form-control" maxlength="50" wire:model="form.ref_docs"></div>
@@ -141,7 +140,7 @@
 
             {{-- ───────────── Part number ───────────── --}}
             @if ($type === 'part-numbers')
-                <div style="{{ $grid }};margin-bottom:12px">
+                <div class="fgrid" style="margin-bottom:12px">
                     <div class="form-group"><label>Part code *</label>
                         <input type="text" class="form-control" wire:model.live.debounce.500ms="form.part_code" @disabled($editing)>
                         @if ($partCodeRow)<small class="muted">{{ $partCodeRow->description }} &middot; type {{ $partCodeRow->part_type }} &middot; {{ $partCodeRow->approval_status }}</small>@elseif (($f['part_code'] ?? '') !== '' && ! $editing)<small class="error">Not in the part code master</small>@endif
@@ -154,7 +153,7 @@
                         @if ($editing)<input type="text" class="form-control" value="{{ $f['batch_code'] }}" disabled>@else{!! $select('form.batch_code', collect($batchCodes)->map(fn ($d, $c) => $c.' - '.\Illuminate\Support\Str::limit((string) $d, 50))->all(), 'None') !!}@endif
                         @error('form.batch_code')<span class="error">{{ $message }}</span>@enderror</div>
                 </div>
-                <div style="{{ $grid }}">
+                <div class="fgrid">
                     <div class="form-group" style="grid-column:1/-1"><label>Description *</label><input type="text" class="form-control" maxlength="100" wire:model="form.description">@error('form.description')<span class="error">{{ $message }}</span>@enderror</div>
                     <div class="form-group"><label>Part type *</label>{!! $select('form.part_type', $partTypes) !!}@error('form.part_type')<span class="error">{{ $message }}</span>@enderror</div>
                     <div class="form-group"><label>Part category *</label>{!! $select('form.part_category', $categories) !!}</div>

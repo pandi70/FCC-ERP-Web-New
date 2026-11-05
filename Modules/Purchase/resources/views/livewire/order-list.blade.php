@@ -54,6 +54,7 @@
                             @endif
                         @endcan
                         <a href="{{ route('purchase.orders.print', $po) }}" target="_blank" class="btn btn-sm btn-outline" title="Print"><i class="fa-solid fa-print"></i></a>
+                        <a href="{{ route('purchase.orders.pdf', $po) }}" class="btn btn-sm btn-outline" title="Download PDF"><i class="fa-solid fa-file-pdf"></i></a>
                     </td>
                 </tr>
             @empty
