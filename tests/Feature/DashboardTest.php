@@ -22,7 +22,7 @@ class DashboardTest extends TestCase
             ->assertOk()
             ->assertSee('Periyapandi P')
             ->assertSee('Periyapandi')
-            ->assertSeeInOrder(['Contract Review', 'Planning &amp; Scheduling', 'Design', 'Administration', 'Sales'], false)
+            ->assertSeeInOrder(['Order Management', 'Sales', 'Contract Review', 'Planning &amp; Scheduling', 'Design', 'Purchasing', 'Administration'], false)
             ->assertSee('href="'.route('sales.index').'"', false)
             ->assertSee('href="'.route('bom.part-codes').'"', false)
             ->assertSee('href="'.route('planning.schedules.index').'"', false)

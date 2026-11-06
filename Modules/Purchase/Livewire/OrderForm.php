@@ -15,6 +15,7 @@ use Modules\Purchase\Models\PurchaseOrder;
 use Modules\Purchase\Models\Supplier;
 use Modules\Purchase\Models\SupplierPrice;
 use Modules\Purchase\Services\PurchaseOrderService;
+use Modules\Purchase\Services\SubcontractService;
 use Modules\Sales\Support\Money;
 
 /**
@@ -50,6 +51,10 @@ class OrderForm extends Component
     #[Locked]
     public string $savedNature = '';
 
+    /** Shop order this PO serves (desktop soorderno). */
+    #[Locked]
+    public string $shopOrderNo = '';
+
     public function mount(?PurchaseOrder $order = null): void
     {
         Gate::authorize('purchase.orders.create');
@@ -61,6 +66,7 @@ class OrderForm extends Component
             $this->form['po_date'] = $order->po_date->format('Y-m-d');
             $this->form['quote_date'] = (string) $order->quote_date?->format('Y-m-d');
             $this->savedNature = (string) $order->nature_of_purchase;
+            $this->shopOrderNo = (string) $order->shop_order_no;
             $this->normaliseRates();
             $this->lines = $order->lines->map(fn ($l) => ['part_number' => $l->part_number, 'qty' => (float) $l->qty, 'unit_value' => (float) $l->unit_value, 'due_date' => $l->due_date->format('Y-m-d')])->all();
 
@@ -73,6 +79,17 @@ class OrderForm extends Component
             'ship_state' => $ship['state'], 'ship_pincode' => $ship['pincode'], 'ship_country' => $ship['country'],
             'development' => false, 'sample_order' => false, 'new_product_development' => false, 'premium_po' => false, 'direct_p_part' => false];
         $this->lines = [['part_number' => '', 'qty' => '', 'unit_value' => '', 'due_date' => '']];
+        if (in_array((int) request()->query('type', 0), config('fcc_stores.subcontract_po_types'), true)) {
+            $this->form['po_type'] = (string) request()->query('type');
+        }
+        $request = app(SubcontractService::class)->prefill(app(UnitContext::class)->id(), (string) request()->query('shop_order', ''));
+        if ($request !== null) {
+            $this->shopOrderNo = (string) request()->query('shop_order');
+            $this->form['po_type'] = '2';
+            $this->form['po_for'] = 'shoporder';
+            $this->form['notes'] = $request['notes'];
+            $this->lines = [['part_number' => $request['part_number'], 'qty' => $request['qty'], 'unit_value' => '', 'due_date' => $request['due_date']]];
+        }
         if ($this->form['supplier_id'] !== '') {
             $this->updatedFormSupplierId();
         }
@@ -230,7 +247,7 @@ class OrderForm extends Component
         $allowed = self::partsFor($this->form['po_for'])->whereIn('pn.part_number', $known)->pluck('pn.part_number')->all();
         foreach ($this->lines as $i => $l) {
             $part = trim((string) $l['part_number']);
-            if (in_array($part, $known, true) && ! in_array($part, $allowed, true)) {
+            if ($this->shopOrderNo === '' && in_array($part, $known, true) && ! in_array($part, $allowed, true)) {
                 $this->addError("lines.{$i}.part_number", 'Not a '.config('fcc_purchase.po_for')[$this->form['po_for']].' part number. Change PO for or the part.');
             }
         }
@@ -240,6 +257,7 @@ class OrderForm extends Component
 
         $header = array_map(fn ($v) => $v === '' ? null : $v, $this->form);
         $header['tcs'] ??= 0;
+        $header['shop_order_no'] = $this->shopOrderNo ?: null;
         $lines = array_map(fn ($l) => ['part_number' => trim((string) $l['part_number'])] + $l, $this->lines);
         $order = match ($this->mode) {
             'new' => $service->place($header, $lines, $this->confirm, auth()->user(), app(UnitContext::class)->id()),

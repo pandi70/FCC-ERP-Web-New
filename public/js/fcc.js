@@ -26,8 +26,10 @@ document.addEventListener('alpine:init', () => {
         },
         // Fixed position so the list is not clipped by a scrolling table
         place() {
+            // The page is scaled (--app-zoom): screen positions are divided back into the page's own size
+            const z = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
             const r = this.$refs.inp.getBoundingClientRect();
-            this.st = `top:${r.bottom + 3}px;left:${r.left}px;min-width:${Math.max(r.width, 380)}px`;
+            this.st = `top:${r.bottom / z + 3}px;left:${r.left / z}px;min-width:${Math.max(r.width / z, 380)}px`;
         },
         move(d) {
             if (!this.open) { this.search(); return; }

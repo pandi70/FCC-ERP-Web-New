@@ -33,6 +33,21 @@ class BomPageController extends Controller
         return view('bom::pages.form', ['master' => $master, 'id' => $id, 'title' => 'Modify '.strtolower(BomMasters::definition($master)['singular'])]);
     }
 
+    public function specAmendments(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Spec Amendment Hold', 'component' => 'bom.spec-amendments', 'params' => []]);
+    }
+
+    public function assemblyList(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Assembly BOM', 'component' => 'bom.assembly-list', 'params' => []]);
+    }
+
+    public function assembly(string $bomNo): View
+    {
+        return view('bom::pages.assembly', ['title' => "Assembly BOM {$bomNo}", 'component' => 'bom.assembly-form', 'params' => ['bomNo' => $bomNo]]);
+    }
+
     public function approvals(): View
     {
         return view('bom::pages.approvals');

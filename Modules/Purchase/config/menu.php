@@ -6,6 +6,7 @@ return [
         'title' => 'Purchasing Information',
         'items' => [
             ['label' => 'Purchase Orders', 'icon' => 'fa-solid fa-file-invoice-dollar', 'route' => 'purchase.orders.index', 'permission' => 'purchase.orders.view', 'active' => ['purchase.orders.*']],
+            ['label' => 'Sub-contract Order Placement', 'icon' => 'fa-solid fa-truck-arrow-right', 'route' => 'purchase.subcontract', 'permission' => 'purchase.orders.view', 'active' => 'purchase.subcontract'],
             ['label' => 'RFQ', 'icon' => 'fa-solid fa-envelope-open-text', 'route' => 'purchase.rfqs', 'permission' => 'purchase.orders.view', 'active' => ['purchase.rfqs*']],
             ['label' => 'Advance Payment', 'icon' => 'fa-solid fa-money-bill-transfer', 'route' => 'purchase.advance-payments', 'permission' => 'purchase.orders.view', 'active' => 'purchase.advance-payments'],
         ],

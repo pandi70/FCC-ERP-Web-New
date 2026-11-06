@@ -22,6 +22,7 @@ use Modules\Purchase\Livewire\PurchaseMasters;
 use Modules\Purchase\Livewire\PurchaseReports;
 use Modules\Purchase\Livewire\ResourceMaps;
 use Modules\Purchase\Livewire\Rfqs;
+use Modules\Purchase\Livewire\SubcontractOrders;
 use Modules\Purchase\Livewire\SupplierForm;
 use Modules\Purchase\Livewire\SupplierList;
 
@@ -58,7 +59,7 @@ class PurchaseServiceProvider extends ModuleServiceProvider
         foreach ([
             'supplier-list' => SupplierList::class, 'supplier-form' => SupplierForm::class,
             'price-list' => PriceList::class, 'price-form' => PriceForm::class,
-            'order-list' => OrderList::class, 'order-form' => OrderForm::class, 'order-view' => OrderView::class,
+            'subcontract-orders' => SubcontractOrders::class, 'order-list' => OrderList::class, 'order-form' => OrderForm::class, 'order-view' => OrderView::class,
             'order-approvals' => OrderApprovals::class,
             'masters' => PurchaseMasters::class, 'part-group-assignment' => PartGroupAssignment::class,
             'expediting' => Expediting::class, 'evaluations' => Evaluations::class,

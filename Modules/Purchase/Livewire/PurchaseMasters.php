@@ -32,9 +32,9 @@ class PurchaseMasters extends Component
 
     public function mount(): void
     {
-        Gate::authorize('purchase.suppliers.view');
-        if (! is_array(config("fcc_purchase_masters.{$this->master}.fields"))) {
-            $this->master = 'part-groups';
+        Gate::authorize($this->viewPermission());
+        if (! is_array(config($this->configKey().".{$this->master}.fields"))) {
+            $this->master = $this->firstMaster();
         }
     }
 
@@ -48,7 +48,7 @@ class PurchaseMasters extends Component
 
     public function create(): void
     {
-        Gate::authorize('purchase.suppliers.manage');
+        Gate::authorize($this->managePermission());
         $this->editingId = null;
         $this->form = collect($this->def()['fields'])->map(fn ($f) => match ($f[1]) {
             'bool' => ($f[0] === 'Active'), 'kinds' => [], default => ''
@@ -59,7 +59,7 @@ class PurchaseMasters extends Component
 
     public function edit(int $id): void
     {
-        Gate::authorize('purchase.suppliers.manage');
+        Gate::authorize($this->managePermission());
         $row = (array) DB::table($this->def()['table'])->find($id);
         $this->editingId = $id;
         $this->form = collect($this->def()['fields'])->mapWithKeys(fn ($f, $k) => [$k => match ($f[1]) {
@@ -71,7 +71,7 @@ class PurchaseMasters extends Component
 
     public function save(): void
     {
-        Gate::authorize('purchase.suppliers.manage');
+        Gate::authorize($this->managePermission());
         $def = $this->def();
         $rules = [];
         foreach ($def['fields'] as $k => $f) {
@@ -79,6 +79,7 @@ class PurchaseMasters extends Component
             $rules["form.{$k}"] = match ($f[1]) {
                 'text' => [$required, 'string', 'max:'.$f[2]],
                 'int' => [$required, 'integer', 'min:0'],
+                'num' => [$required, 'numeric', 'min:0'],
                 'bool' => ['boolean'],
                 'kinds' => ['array'],
                 'select' => [$required, 'string'],
@@ -110,24 +111,51 @@ class PurchaseMasters extends Component
         $def = $this->def();
         $term = trim($this->search);
         $rows = DB::table($def['table'])
-            ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('description', 'like', "%{$term}%")->orWhere('code', 'like', "%{$term}%")))
-            ->orderBy($def['order'])->when($def['order'] !== 'code', fn ($q) => $q->orderBy('code'))->paginate(50);
+            ->when($term !== '', fn ($q) => $q->where(fn ($w) => collect($def['search'] ?? ['description', 'code'])->each(fn ($c) => $w->orWhere($c, 'like', "%{$term}%"))))
+            ->orderBy($def['order'])->when($def['order'] !== 'code' && isset($def['fields']['code']), fn ($q) => $q->orderBy('code'))->paginate(50);
 
         return view('purchase::livewire.purchase-masters', [
             'def' => $def, 'rows' => $rows,
-            'masters' => collect(config('fcc_purchase_masters'))->filter(fn ($m) => is_array($m) && isset($m['fields']))->map(fn ($m) => $m['label'])->all(),
-            'sources' => [
-                'part_groups' => DB::table('pur_part_groups')->orderBy('code')->pluck('description', 'code')->all(),
-                'natures' => DB::table('pur_natures')->orderBy('code')->pluck('description', 'code')->all(),
-                'assessment_types' => config('fcc_purchase_masters.assessment_types'),
-            ],
-            'kinds' => config('fcc_purchase_masters.po_kinds'),
+            'manage' => $this->managePermission(),
+            'masters' => collect(config($this->configKey()))->filter(fn ($m) => is_array($m) && isset($m['fields']))->map(fn ($m) => $m['label'])->all(),
+            'sources' => $this->sources(),
+            'kinds' => config($this->configKey().'.po_kinds') ?? [],
         ]);
     }
 
     /** @return array<string, mixed> */
     private function def(): array
     {
-        return config("fcc_purchase_masters.{$this->master}");
+        return config($this->configKey().".{$this->master}");
+    }
+
+    protected function configKey(): string
+    {
+        return 'fcc_purchase_masters';
+    }
+
+    protected function firstMaster(): string
+    {
+        return 'part-groups';
+    }
+
+    protected function viewPermission(): string
+    {
+        return 'purchase.suppliers.view';
+    }
+
+    protected function managePermission(): string
+    {
+        return 'purchase.suppliers.manage';
+    }
+
+    /** @return array<string, array<string, string>> choices of the select fields */
+    protected function sources(): array
+    {
+        return [
+            'part_groups' => DB::table('pur_part_groups')->orderBy('code')->pluck('description', 'code')->all(),
+            'natures' => DB::table('pur_natures')->orderBy('code')->pluck('description', 'code')->all(),
+            'assessment_types' => config('fcc_purchase_masters.assessment_types'),
+        ];
     }
 }

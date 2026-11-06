@@ -32,6 +32,7 @@
                     <select class="form-control" wire:model.live="form.po_type" @disabled($mode !== 'new')>@foreach ($mode === 'new' ? \Modules\Purchase\Livewire\OrderForm::orderableTypes() : config('fcc_purchase.po_types') as $code => $t)<option value="{{ $code }}">{{ $t[0] }}</option>@endforeach</select>
                     @error('form.po_type')<span class="error">{{ $message }}</span>@enderror</div>
                 {!! $select('po_for', 'PO for *', config('fcc_purchase.po_for'), true) !!}
+                @if ($shopOrderNo !== '')<div class="form-group"><label>Shop order</label><input type="text" class="form-control" disabled value="{{ $shopOrderNo }}"></div>@endif
                 <div class="form-group"><label>PO date *</label><input type="date" class="form-control" wire:model.live="form.po_date" @disabled($mode !== 'new')>@error('form.po_date')<span class="error">{{ $message }}</span>@enderror</div>
                 {!! $select('currency_id', 'Currency *', $currencies) !!}
                 {!! $text('quote_ref', 'Quote reference', 50, true) !!}

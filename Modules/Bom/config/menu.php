@@ -5,6 +5,8 @@ return [
     [
         'title' => 'Bill of Materials',
         'items' => [
+            ['label' => 'Assembly BOM', 'icon' => 'fa-solid fa-diagram-project', 'route' => 'bom.assembly.index', 'permission' => 'bom.assembly.view', 'active' => ['bom.assembly.*']],
+            ['label' => 'Spec Amendment Hold', 'icon' => 'fa-solid fa-file-pen', 'route' => 'bom.spec-amendments', 'permission' => 'bom.assembly.view', 'active' => 'bom.spec-amendments'],
             ['label' => 'Part Codes', 'icon' => 'fa-solid fa-puzzle-piece', 'route' => 'bom.part-codes', 'permission' => 'bom.masters.view', 'active' => 'bom.part-codes'],
             ['label' => 'Material Codes', 'icon' => 'fa-solid fa-flask', 'route' => 'bom.material-codes', 'permission' => 'bom.masters.view', 'active' => 'bom.material-codes'],
             ['label' => 'Batch Codes', 'icon' => 'fa-solid fa-layer-group', 'route' => 'bom.batch-codes', 'permission' => 'bom.masters.view', 'active' => 'bom.batch-codes'],

@@ -15,9 +15,17 @@ return [
     [
         'title' => 'Order Management',
         'sections' => [
+            ['title' => 'Sales', 'route' => 'sales.quotes.index', 'permission' => 'sales.quotes.view',
+                'icon' => 'fa-solid fa-chart-line', 'color' => '#d97706', 'stat' => 'open_quotes',
+                'description' => 'Quotes, order booking and customers.',
+                'items' => [
+                    ['label' => 'Order booking', 'route' => 'sales.work-orders.index', 'permission' => 'sales.work-orders.view'],
+                    ['label' => 'Quote basket', 'route' => 'sales.quotes.index', 'permission' => 'sales.quotes.view'],
+                    ['label' => 'Customers', 'route' => 'core.customers.index', 'permission' => 'core.customers.view'],
+                ]],
             ['title' => 'Contract Review', 'route' => 'sales.index', 'permission' => 'sales.access',
                 'icon' => 'fa-solid fa-file-contract', 'color' => '#2563eb', 'stat' => 'open_work_orders',
-                'description' => 'Order acknowledgement, contract review and approval of work orders.',
+                'description' => 'Order entry, review and approval.',
                 'items' => [
                     ['label' => 'Order Entry', 'route' => 'sales.oa.index', 'permission' => 'sales.oa.view'],
                     ['label' => 'Contract Review', 'route' => 'sales.croe.index', 'permission' => 'sales.croe.view'],
@@ -28,14 +36,14 @@ return [
             ]],
             ['title' => 'Planning & Scheduling', 'route' => 'planning.schedules.index', 'permission' => 'planning.schedule.view',
                 'icon' => 'fa-solid fa-calendar-days', 'color' => '#059669', 'stat' => 'waiting_planning',
-                'description' => 'Milestone planning from order receipt to shipment, released for manufacturing.',
+                'description' => 'Milestones from order to shipment.',
                 'items' => [
                     ['label' => 'Mile stone planning', 'route' => 'planning.schedules.index', 'permission' => 'planning.schedule.view'],
                     ['label' => 'Order progress heat map'],
                 ]],
             ['title' => 'Design', 'route' => 'bom.part-codes', 'permission' => 'bom.masters.view',
                 'icon' => 'fa-solid fa-compass-drafting', 'color' => '#7c3aed', 'stat' => 'part_codes',
-                'description' => 'Part code, material code and part number masters, trees and clusters.',
+                'description' => 'Part masters, trees and clusters.',
                 'items' => [
                     ['label' => 'NPD Task status updates'],
                     ['label' => 'Documents Master'],
@@ -49,37 +57,82 @@ return [
         ],
     ],
     [
+        'title' => 'PPC',
+        'sections' => [
+            ['title' => 'PPC', 'route' => 'ppc.orders', 'permission' => 'ppc.view', 'icon' => 'fa-solid fa-industry', 'color' => '#c2410c', 'stat' => 'ppc_orders',
+                'description' => 'Production orders, paint index and MS-5C.', 'items' => [
+                    ['label' => 'Master Production Plan'], ['label' => 'Assembly Order', 'route' => 'ppc.orders', 'permission' => 'ppc.view'], ['label' => 'Paint Index', 'route' => 'ppc.paint-index', 'permission' => 'ppc.view'], ['label' => 'Design Validation Plan', 'route' => 'ppc.validation', 'permission' => 'ppc.view'], ['label' => 'PPC Reports', 'route' => 'ppc.reports', 'permission' => 'ppc.view'], ['label' => 'Assembly Running Card'], ['label' => 'Product Release Request'],
+                ]],
+            ['title' => 'Product Release', 'items' => [['label' => 'Valve Test Certification'], ['label' => 'Packing Slip'], ['label' => 'Invoice & Packing List']]],
+        ],
+    ],
+    [
         'title' => 'Materials Management',
         'sections' => [
             ['title' => 'Purchasing', 'route' => 'purchase.orders.index', 'permission' => 'purchase.orders.view',
                 'icon' => 'fa-solid fa-file-invoice-dollar', 'color' => '#0d9488', 'stat' => 'po_awaiting_approval',
-                'description' => 'Suppliers, supplier prices and lead times, purchase orders and their approval.',
+                'description' => 'Suppliers, prices and purchase orders.',
                 'items' => [
                     ['label' => 'Supplier Master', 'route' => 'purchase.suppliers.index', 'permission' => 'purchase.suppliers.view'],
                     ['label' => 'Supplier Price & Leadtime', 'route' => 'purchase.prices.index', 'permission' => 'purchase.suppliers.view'],
                     ['label' => 'Vendor Part Assignment'],
                     ['label' => 'Supplier Order Placement', 'route' => 'purchase.orders.index', 'permission' => 'purchase.orders.view'],
                     ['label' => 'PO Approval', 'route' => 'purchase.approvals', 'permission' => 'purchase.orders.approve'],
-                    ['label' => 'Sub-contract Order Placement'], ['label' => 'Sample development order'], ['label' => 'Bill passing & Cost Control'],
+                    ['label' => 'Sub-contract Order Placement', 'route' => 'purchase.subcontract', 'permission' => 'purchase.orders.view'], ['label' => 'Sample development order'], ['label' => 'Bill passing & Cost Control'],
                     ['label' => 'Supplier NC'], ['label' => 'Supplier Quality'],
                 ]],
+            ['title' => 'Stores', 'route' => 'stores.grns.index', 'permission' => 'stores.view',
+                'icon' => 'fa-solid fa-warehouse', 'color' => '#b45309', 'stat' => 'stock_parts',
+                'description' => 'Goods in and out, stock and month end.',
+                'items' => [
+                    ['label' => 'Goods Receipt Note', 'route' => 'stores.grns.index', 'permission' => 'stores.view'],
+                    ['label' => 'Assembly Order', 'route' => 'stores.assembly-orders', 'permission' => 'stores.view'],
+                    ['label' => 'Issue Slip', 'route' => 'stores.issues', 'permission' => 'stores.view'],
+                    ['label' => 'Return Note', 'route' => 'stores.returns', 'permission' => 'stores.view'],
+                    ['label' => 'Delivery Challan', 'route' => 'stores.dcs.index', 'permission' => 'stores.view'],
+                    ['label' => 'View Stock', 'route' => 'stores.stock', 'permission' => 'stores.view'],
+                    ['label' => 'Product Ledger', 'route' => 'stores.ledger', 'permission' => 'stores.view'],
+                    ['label' => 'FG to Components', 'route' => 'stores.fg', 'permission' => 'stores.view'],
+                    ['label' => 'Inventory Accuracy', 'route' => 'stores.accuracy', 'permission' => 'stores.view'],
+                    ['label' => 'Change Part Number', 'route' => 'stores.part-changes', 'permission' => 'stores.view'],
+                    ['label' => 'Internal Unit Transfer', 'route' => 'stores.unit-transfers', 'permission' => 'stores.view'],
+                    ['label' => 'End Bits', 'route' => 'stores.end-bits', 'permission' => 'stores.view'],
+                    ['label' => 'Store Stock Closing', 'route' => 'stores.closing', 'permission' => 'stores.close'],
+                ]],
+            ['title' => 'Quality', 'route' => 'quality.inspections.index', 'permission' => 'quality.view',
+                'icon' => 'fa-solid fa-clipboard-check', 'color' => '#7c3aed', 'stat' => 'grns_awaiting_qa',
+                'description' => 'GAN, line rejection, COC and reports.',
+                'items' => [
+                    ['label' => 'Goods Acceptance Note', 'route' => 'quality.inspections.index', 'permission' => 'quality.view'],
+                    ['label' => 'Line Rejection', 'route' => 'quality.line-rejections.index', 'permission' => 'quality.view'],
+                    ['label' => 'DC Return QA', 'route' => 'quality.dc-returns', 'permission' => 'quality.view'],
+                ]],
+            ['title' => 'Machine Shop', 'route' => 'machineshop.orders.index', 'permission' => 'machineshop.view',
+                'icon' => 'fa-solid fa-gears', 'color' => '#0f766e', 'stat' => 'open_shop_orders',
+                'description' => 'Shop orders, daily log and SRN.',
+                'items' => [
+                    ['label' => 'Shop Order', 'route' => 'machineshop.orders.index', 'permission' => 'machineshop.view'],
+                    ['label' => 'Daily Production Log', 'route' => 'machineshop.log', 'permission' => 'machineshop.view'],
+                    ['label' => 'Shop Receipt Note', 'route' => 'machineshop.srns', 'permission' => 'machineshop.view'],
+                    ['label' => 'Machines and Operations', 'route' => 'machineshop.masters', 'permission' => 'machineshop.view'],
+                    ['label' => 'WPS Masters', 'route' => 'machineshop.wps', 'permission' => 'machineshop.view'],
+                ]],
+            ['title' => 'MRP', 'route' => 'mrp.index', 'permission' => 'mrp.view',
+                'icon' => 'fa-solid fa-diagram-project', 'color' => '#be123c', 'stat' => 'mrp_indents',
+                'description' => 'Shortages and what Purchase must buy.',
+                'items' => [
+                    ['label' => 'MRP Run', 'route' => 'mrp.index', 'permission' => 'mrp.view'],
+                    ['label' => 'Shortages', 'route' => 'mrp.shortages', 'permission' => 'mrp.view'],
+                    ['label' => 'Indents', 'route' => 'mrp.indents', 'permission' => 'mrp.view'],
+                ]],
             ['title' => 'Kitting', 'items' => [['label' => 'Shortage Reports & Expediting'], ['label' => 'Stock Closing, Stock Verification']]],
-        ],
-    ],
-    [
-        'title' => 'PPC',
-        'sections' => [
-            ['title' => 'Production Planning', 'items' => [
-                ['label' => 'Master Production Plan'], ['label' => 'Assembly Order'], ['label' => 'Assembly Running Card'], ['label' => 'Product Release Request'],
-            ]],
-            ['title' => 'Product Release', 'items' => [['label' => 'Valve Test Certification'], ['label' => 'Packing Slip'], ['label' => 'Invoice & Packing List']]],
         ],
     ],
     [
         'title' => 'Others',
         'sections' => [
             ['title' => 'Administration', 'icon' => 'fa-solid fa-user-shield', 'color' => '#475569', 'stat' => 'active_users',
-                'description' => 'Users, roles and the lists used in every dropdown.',
+                'description' => 'Users, roles and dropdown lists.',
                 'items' => [
                     ['label' => 'General Information', 'route' => 'core.lookups.index', 'permission' => 'core.lookups.manage'],
                     ['label' => 'Non Conformance Report'],
@@ -93,14 +146,6 @@ return [
     [
         'title' => 'Dash Board & MIS Reports',
         'sections' => [
-            ['title' => 'Sales', 'route' => 'sales.quotes.index', 'permission' => 'sales.quotes.view',
-                'icon' => 'fa-solid fa-chart-line', 'color' => '#d97706', 'stat' => 'open_quotes',
-                'description' => 'Quote register and order booking across customers.',
-                'items' => [
-                    ['label' => 'Order booking', 'route' => 'sales.work-orders.index', 'permission' => 'sales.work-orders.view'],
-                    ['label' => 'Quote basket', 'route' => 'sales.quotes.index', 'permission' => 'sales.quotes.view'],
-                    ['label' => 'Customers', 'route' => 'core.customers.index', 'permission' => 'core.customers.view'],
-                ]],
             ['title' => 'Operations', 'items' => [['label' => 'Weekly Shipment Plan'], ['label' => 'OTD'], ['label' => 'Inventory days']]],
             ['title' => 'Finance', 'items' => [
                 ['label' => 'A/C Receivables'], ['label' => 'A/C Payables'], ['label' => 'Fixed expenditure'], ['label' => 'PBT'], ['label' => 'Cash Flow Forecast'],

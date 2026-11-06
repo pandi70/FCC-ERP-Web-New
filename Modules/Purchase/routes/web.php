@@ -14,6 +14,7 @@ Route::prefix('purchase')->name('purchase.')->group(function () {
     Route::get('/prices/new', [Page::class, 'priceForm'])->name('prices.create')->can('purchase.suppliers.manage');
     Route::get('/prices/{price}', [Page::class, 'priceForm'])->name('prices.edit')->can('purchase.suppliers.manage');
 
+    Route::get('/subcontract', fn () => view('stores::pages.page', ['title' => 'Sub-contract Order Placement', 'component' => 'purchase.subcontract-orders', 'params' => []]))->name('subcontract')->can('purchase.orders.view');
     Route::get('/orders', [Page::class, 'orders'])->name('orders.index')->can('purchase.orders.view');
     Route::get('/orders/new', [Page::class, 'orderForm'])->name('orders.create')->can('purchase.orders.create');
     Route::get('/orders/{order}', [Page::class, 'order'])->name('orders.show')->can('purchase.orders.view');

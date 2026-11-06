@@ -11,6 +11,7 @@ use Modules\Purchase\Models\PurchaseOrder;
 use Modules\Sales\Models\ContractReview;
 use Modules\Sales\Models\Quote;
 use Modules\Sales\Models\WorkOrder;
+use Modules\Stores\Models\Grn;
 
 /**
  * Home page after login: one card per module of the desktop ERP launcher
@@ -24,7 +25,7 @@ class DashboardController extends Controller
         $open = fn (array $entry): ?string => isset($entry['route']) && Route::has($entry['route'])
             && (! isset($entry['permission']) || $user->can($entry['permission'])) ? route($entry['route']) : null;
 
-        $cards = [];
+        $groups = [];
         foreach (config('fcc_home', []) as $column) {
             foreach ($column['sections'] as $section) {
                 $links = [];
@@ -37,8 +38,8 @@ class DashboardController extends Controller
                 if ($url === null) {
                     continue; // not built yet, or not allowed for this user
                 }
-                $cards[] = [
-                    'group' => $column['title'], 'title' => $section['title'] ?? $column['title'], 'url' => $url, 'links' => $links,
+                $groups[$column['title']][] = [
+                    'title' => $section['title'] ?? $column['title'], 'url' => $url, 'links' => $links,
                     'icon' => $section['icon'] ?? 'fa-solid fa-cube', 'color' => $section['color'] ?? '#2563eb',
                     'description' => $section['description'] ?? null, 'stat' => $this->stat($section['stat'] ?? null),
                 ];
@@ -48,7 +49,7 @@ class DashboardController extends Controller
         $hour = now()->hour;
 
         return view('home', [
-            'cards' => $cards,
+            'groups' => $groups,
             'greeting' => $hour < 12 ? 'Good morning' : ($hour < 17 ? 'Good afternoon' : 'Good evening'),
         ]);
     }
@@ -66,6 +67,11 @@ class DashboardController extends Controller
             'open_quotes' => ['value' => Quote::query()->inCurrentUnit()->where('is_draft', false)->whereDoesntHave('workOrder')->count(), 'label' => 'quotes without an order'],
             'po_awaiting_approval' => ['value' => PurchaseOrder::query()->inCurrentUnit()->where('status', 'open')
                 ->where('approval_status', 'requested')->count(), 'label' => 'POs awaiting approval'],
+            'mrp_indents' => ['value' => DB::table('mrp_indents')->count(), 'label' => 'parts to indent'],
+            'grns_awaiting_qa' => ['value' => Grn::query()->inCurrentUnit()->where('status', Grn::AWAITING_QA)->count(), 'label' => 'GRNs awaiting QA'],
+            'stock_parts' => ['value' => DB::table('str_stock')->where('on_hand', '>', 0)->count(), 'label' => 'parts in stock'],
+            'open_shop_orders' => ['value' => DB::table('ms_shop_orders')->whereNull('cancel_by_code')->whereRaw('qty - acc_qty - rej_qty > 0')->count(), 'label' => 'open shop orders'],
+            'ppc_orders' => ['value' => DB::table('ppc_assembly_orders')->where('status', '0')->count(), 'label' => 'orders raised'],
             'active_users' => ['value' => User::where('is_active', true)->count(), 'label' => 'active users'],
             default => null,
         };

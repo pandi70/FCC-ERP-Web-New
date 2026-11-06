@@ -15,7 +15,7 @@ use Illuminate\Support\Str;
  */
 class Menu
 {
-    private const NAMES = ['core' => 'Administration', 'sales' => 'Sales', 'planning' => 'Planning', 'bom' => 'Bill of Materials', 'purchase' => 'Purchase'];
+    private const NAMES = ['core' => 'Administration', 'sales' => 'Sales', 'machineshop' => 'Machine Shop', 'planning' => 'Planning', 'bom' => 'Bill of Materials', 'purchase' => 'Purchase', 'stores' => 'Stores', 'mrp' => 'MRP', 'quality' => 'Quality', 'ppc' => 'PPC', 'release' => 'Product Release'];
 
     /**
      * @return array<int, array{title: string, items: array<int, array{label: string, icon: string, url: string, active: bool}>}>

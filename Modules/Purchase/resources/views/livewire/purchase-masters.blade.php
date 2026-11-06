@@ -32,7 +32,7 @@
                                 @error("form.$k")<span class="error">{{ $message }}</span>@enderror</div>
                         @else
                             <div class="form-group" @if ($k === 'description') style="grid-column:span 2" @endif><label>{{ $f[0] }}{{ ($f[3] ?? false) ? ' *' : '' }}</label>
-                                <input type="{{ $f[1] === 'int' ? 'number' : 'text' }}" class="form-control" @if ($f[1] === 'text') maxlength="{{ $f[2] }}" @endif wire:model="form.{{ $k }}" @disabled($editingId && $k === 'code')>
+                                <input type="{{ in_array($f[1], ['int', 'num'], true) ? 'number' : 'text' }}" @if ($f[1] === 'num') step="any" @endif class="form-control" @if ($f[1] === 'text') maxlength="{{ $f[2] }}" @endif wire:model="form.{{ $k }}" @disabled($editingId && $k === 'code')>
                                 @error("form.$k")<span class="error">{{ $message }}</span>@enderror</div>
                         @endif
                     @endforeach
@@ -50,7 +50,7 @@
             <h2><i class="fa-solid fa-table-list"></i>{{ $def['label'] }} ({{ number_format($rows->total()) }})</h2>
             <div class="toolbar">
                 <div class="search-box"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="form-control" wire:model.live.debounce.300ms="search" placeholder="Code or description"></div>
-                @can('purchase.suppliers.manage')<button type="button" class="btn btn-accent btn-sm" wire:click="create"><i class="fa-solid fa-plus"></i> New</button>@endcan
+                @can($manage)<button type="button" class="btn btn-accent btn-sm" wire:click="create"><i class="fa-solid fa-plus"></i> New</button>@endcan
             </div>
         </div>
         <div class="table-wrap">
@@ -60,7 +60,7 @@
                 @forelse ($rows as $row)
                     <tr wire:key="m-{{ $master }}-{{ $row->id }}">
                         @foreach ($fields as $k => $f)<td @class(['strong' => $k === 'code'])>{{ $show($row, $k, $f) }}</td>@endforeach
-                        <td class="num">@can('purchase.suppliers.manage')<button type="button" class="btn btn-sm btn-edit" wire:click="edit({{ $row->id }})" title="Modify"><i class="fa-solid fa-pen-to-square"></i></button>@endcan</td>
+                        <td class="num">@can($manage)<button type="button" class="btn btn-sm btn-edit" wire:click="edit({{ $row->id }})" title="Modify"><i class="fa-solid fa-pen-to-square"></i></button>@endcan</td>
                     </tr>
                 @empty
                     <tr><td colspan="{{ count($fields) + 1 }}"><div class="empty-state"><i class="fa-solid fa-table-list"></i>No records.</div></td></tr>

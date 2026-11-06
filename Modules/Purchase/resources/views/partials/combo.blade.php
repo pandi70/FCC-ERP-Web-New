@@ -14,7 +14,7 @@
                     <span class="cm" x-show="it.meta" x-text="it.meta"></span>
                 </li>
             </template>
-            <li class="none" x-show="! items.length">No {{ $by === 'description' ? 'description' : 'part number' }} matches for this PO for.</li>
+            <li class="none" x-show="! items.length">{{ $none ?? 'No '.($by === 'description' ? 'description' : 'part number').' matches for this PO for.' }}</li>
         </ul>
     </template>
 </div>

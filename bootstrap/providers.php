@@ -3,9 +3,14 @@
 use App\Providers\AppServiceProvider;
 use Modules\Bom\Providers\BomServiceProvider;
 use Modules\Core\Providers\CoreServiceProvider;
+use Modules\MachineShop\Providers\MachineShopServiceProvider;
+use Modules\Mrp\Providers\MrpServiceProvider;
 use Modules\Planning\Providers\PlanningServiceProvider;
+use Modules\Ppc\Providers\PpcServiceProvider;
 use Modules\Purchase\Providers\PurchaseServiceProvider;
+use Modules\Quality\Providers\QualityServiceProvider;
 use Modules\Sales\Providers\SalesServiceProvider;
+use Modules\Stores\Providers\StoresServiceProvider;
 
 return [
     AppServiceProvider::class,
@@ -14,4 +19,9 @@ return [
     PlanningServiceProvider::class,
     BomServiceProvider::class,
     PurchaseServiceProvider::class,
+    StoresServiceProvider::class,
+    QualityServiceProvider::class,
+    MrpServiceProvider::class,
+    MachineShopServiceProvider::class,
+    PpcServiceProvider::class,
 ];

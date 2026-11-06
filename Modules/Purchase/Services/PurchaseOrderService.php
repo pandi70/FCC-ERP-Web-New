@@ -21,14 +21,14 @@ class PurchaseOrderService
 {
     /** Header fields a user enters. */
     public const FIELDS = [
-        'po_date', 'po_type', 'po_for', 'nature_of_purchase', 'supplier_id', 'quote_ref', 'quote_date', 'currency_id',
+        'po_date', 'po_type', 'po_for', 'shop_order_no', 'nature_of_purchase', 'supplier_id', 'quote_ref', 'quote_date', 'currency_id',
         'ship_company', 'ship_address1', 'ship_address2', 'ship_city', 'ship_state', 'ship_pincode', 'ship_country',
         'price_basis_id', 'price_basis_location', 'payment_terms_id', 'insurance_id', 'freight_id', 'freight_value', 'packing_id', 'packing_value',
         'freight_forwarder', 'despatch_instruction', 'special_instruction', 'place_of_delivery', 'mode_of_transport', 'test_certificate',
         'cgst', 'sgst', 'igst', 'tcs', 'notes', 'development', 'sample_order', 'new_product_development', 'premium_po', 'direct_p_part',
     ];
 
-    public function __construct(private LookupService $lookups) {}
+    public function __construct(private LookupService $lookups, private SubcontractService $subcontract) {}
 
     /**
      * Desktop PO number: "P" + financial year (April to March) + 5-digit running number for the
@@ -54,6 +54,7 @@ class PurchaseOrderService
     public function place(array $header, array $lines, array $confirm, User $by, int $unit): PurchaseOrder
     {
         $supplier = $this->check($header, $lines, $confirm);
+        $this->subcontract->check($header, $lines);
 
         return Cache::lock('purchase:po-number', 15)->block(10, fn () => DB::transaction(function () use ($header, $lines, $by, $unit) {
             $no = $this->nextNumber(Carbon::parse($header['po_date']), (int) $header['po_type']);
@@ -62,6 +63,7 @@ class PurchaseOrderService
             $order->forceFill(['unit' => $unit, 'po_no' => $no, 'base_no' => $no, 'amendment_no' => 0, 'status' => 'open',
                 'approval_status' => PurchaseOrder::REQUESTED, 'created_by' => $by->id, 'created_by_code' => $by->empcode ?: $by->username])->save();
             $this->writeLines($order, $lines);
+            $this->subcontract->sync($order);
 
             return $order->fresh('lines');
         }));
@@ -75,11 +77,13 @@ class PurchaseOrderService
         }
         $header['po_type'] = $order->po_type; // the type is part of the PO number
         $this->check($header, $lines, $confirm);
+        $this->subcontract->check($header, $lines, $order->base_no);
 
         return DB::transaction(function () use ($order, $header, $lines) {
             $order->fill(array_intersect_key($header, array_flip(self::FIELDS)))->save();
             $order->lines()->delete();
             $this->writeLines($order, $lines);
+            $this->subcontract->sync($order);
 
             return $order->fresh('lines');
         });
@@ -96,6 +100,7 @@ class PurchaseOrderService
         }
         $header['po_type'] = $order->po_type;
         $this->check($header, $lines, $confirm);
+        $this->subcontract->check($header, $lines, $order->base_no);
 
         return DB::transaction(function () use ($order, $header, $lines, $reason, $by, $reasonCode) {
             $next = (int) PurchaseOrder::where('base_no', $order->base_no)->max('amendment_no') + 1;
@@ -106,7 +111,15 @@ class PurchaseOrderService
                 'amendment_no' => $next, 'amended_on' => now()->toDateString(), 'status' => 'open', 'approval_status' => PurchaseOrder::REQUESTED,
                 'created_by' => $by->id, 'created_by_code' => $by->empcode ?: $by->username])->save();
             $this->writeLines($new, $lines);
+            // What was already received stays received on the amendment (desktop keeps PartBalQty)
+            $received = $order->lines()->get(['line_no', 'part_number', 'received_qty'])->keyBy(fn ($l) => $l->line_no.'|'.$l->part_number);
+            foreach ($new->lines()->get() as $line) {
+                if ((float) ($received[$line->line_no.'|'.$line->part_number]->received_qty ?? 0) > 0) {
+                    $line->forceFill(['received_qty' => $received[$line->line_no.'|'.$line->part_number]->received_qty])->save();
+                }
+            }
             $order->forceFill(['status' => 'amended'])->save();
+            $this->subcontract->sync($new);
 
             return $new->fresh('lines');
         });

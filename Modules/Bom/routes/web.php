@@ -8,6 +8,9 @@ use Modules\Bom\Support\BomMasters;
 // Loaded by BomServiceProvider inside the web + auth middleware group.
 
 Route::prefix('bom')->name('bom.')->group(function () {
+    Route::get('/spec-amendments', [Page::class, 'specAmendments'])->name('spec-amendments')->can('bom.assembly.view');
+    Route::get('/assembly-boms', [Page::class, 'assemblyList'])->name('assembly.index')->can('bom.assembly.view');
+    Route::get('/assembly-boms/{bomNo}', [Page::class, 'assembly'])->name('assembly.show')->can('bom.assembly.view');
     Route::get('/import', [Page::class, 'import'])->name('import')->can('bom.masters.import');
     Route::get('/approvals', [Page::class, 'approvals'])->name('approvals')->can('bom.masters.approve');
 
