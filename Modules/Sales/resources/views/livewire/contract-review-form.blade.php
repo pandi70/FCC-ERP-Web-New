@@ -618,6 +618,11 @@
             <div class="card">
                 <div class="card-header"><h2><i class="fa-solid fa-paper-plane"></i>Actions</h2></div>
                 <div class="card-body">
+                    @if (\Modules\Sales\Services\ContractReviewDocuments::available($cr))
+                        <div class="toolbar" style="margin-bottom:12px">
+                            <button type="button" class="btn btn-primary" x-data @click="$dispatch('cr-download', { url: '{{ route('sales.croe.documents', $wo) }}', wo: '{{ $wo->wo_no }}' })"><i class="fa-solid fa-download"></i> Download reports</button>
+                        </div>
+                    @endif
                     @if ($cr->isEditable() && ! $readOnly)
                         <div class="toolbar" style="margin-bottom:12px">
                             <button type="button" class="btn btn-primary" wire:click="save"><i class="fa-solid fa-floppy-disk"></i> Save as draft</button>
@@ -658,4 +663,5 @@
             </div>
         </div>
     @endif
+    @include('sales::livewire.partials.cr-download')
 </div>

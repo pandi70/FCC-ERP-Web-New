@@ -33,6 +33,7 @@ Route::prefix('sales')->name('sales.')->group(function () {
     Route::get('/contract-review', [Page::class, 'contractReviews'])->name('croe.index')->can('sales.croe.view');
     Route::get('/contract-review/approval', [Page::class, 'approvals'])->name('croe.approvals')->can('sales.croe.approve');
     Route::get('/contract-review/{workOrder}', [Page::class, 'contractReview'])->name('croe.show')->can('sales.croe.view');
+    Route::get('/contract-review/{workOrder}/documents', [Page::class, 'contractReviewDocuments'])->name('croe.documents')->can('sales.croe.view');
     Route::get('/contract-review/{workOrder}/serial-template', [Page::class, 'serialTemplate'])->name('croe.template')->can('sales.croe.update');
     Route::get('/contract-review/{workOrder}/price-template', [Page::class, 'priceTemplate'])->name('croe.price-template')->can('sales.croe.update');
 });

@@ -4,12 +4,14 @@ namespace Modules\Sales\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Support\UnitContext;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 use Modules\Core\Services\LookupService;
 use Modules\Sales\Models\ContractReview;
 use Modules\Sales\Models\Quote;
 use Modules\Sales\Models\QuoteCustomer;
 use Modules\Sales\Models\WorkOrder;
+use Modules\Sales\Services\ContractReviewDocuments;
 use Modules\Sales\Services\PriceSheetService;
 use Modules\Sales\Services\SerialNumberService;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -112,6 +114,17 @@ class SalesPageController extends Controller
         $this->sameUnit($workOrder->unit);
 
         return view('sales::pages.contract-review', ['workOrder' => $workOrder]);
+    }
+
+    /** The contract review documents chosen (?docs[]=cr&docs[]=oa ...), one printed page each, to save as one PDF. */
+    public function contractReviewDocuments(WorkOrder $workOrder, Request $request, ContractReviewDocuments $documents): View
+    {
+        $this->sameUnit($workOrder->unit);
+        abort_unless(ContractReviewDocuments::available($workOrder->contractReview), 404);
+        $docs = array_values(array_intersect(array_keys(ContractReviewDocuments::DOCUMENTS), (array) $request->query('docs', array_keys(ContractReviewDocuments::DOCUMENTS))));
+        abort_if($docs === [], 422, 'Choose at least one document.');
+
+        return view('sales::print.contract-review-documents', $documents->data($workOrder) + ['docs' => $docs, 'autoPrint' => $request->boolean('print')]);
     }
 
     public function approvals(): View

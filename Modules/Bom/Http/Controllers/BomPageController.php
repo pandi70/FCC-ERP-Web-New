@@ -45,6 +45,36 @@ class BomPageController extends Controller
         return view('bom::pages.assembly', ['title' => 'Assembly BOM', 'component' => 'bom.assembly-list', 'params' => []]);
     }
 
+    public function ecoList(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Engineering Changes', 'component' => 'bom.eco-list', 'params' => []]);
+    }
+
+    public function eco(string $ecoNo): View
+    {
+        return view('bom::pages.assembly', ['title' => "Engineering Change {$ecoNo}", 'component' => 'bom.eco-form', 'params' => ['ecoNo' => $ecoNo]]);
+    }
+
+    public function standardTables(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Standard Tables', 'component' => 'bom.standard-tables', 'params' => []]);
+    }
+
+    public function trimDesignations(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Trim Material Designation', 'component' => 'bom.trim-designations', 'params' => []]);
+    }
+
+    public function costBook(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Standard Cost Book', 'component' => 'bom.cost-book', 'params' => []]);
+    }
+
+    public function dars(): View
+    {
+        return view('bom::pages.assembly', ['title' => 'Deviation Authorization', 'component' => 'bom.dars', 'params' => []]);
+    }
+
     public function reports(): View
     {
         return view('bom::pages.assembly', ['title' => 'BOM Reports', 'component' => 'bom.reports', 'params' => []]);

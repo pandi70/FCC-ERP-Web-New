@@ -48,6 +48,9 @@
                                 @endcan
                             @elseif ($mode === 'view')
                                 <a href="{{ route('sales.croe.show', ['workOrder' => $wo, 'mode' => 'view']) }}" class="btn btn-sm btn-outline"><i class="fa-solid fa-eye"></i> View</a>
+                                @if (\Modules\Sales\Services\ContractReviewDocuments::available($cr))
+                                    <button type="button" class="btn btn-sm btn-primary" x-data @click="$dispatch('cr-download', { url: '{{ route('sales.croe.documents', $wo) }}', wo: '{{ $wo->wo_no }}' })"><i class="fa-solid fa-download"></i> Download</button>
+                                @endif
                             @else
                                 <a href="{{ route('sales.croe.show', $wo) }}" class="btn btn-sm btn-edit"><i class="fa-solid fa-pen-to-square"></i> {{ $cr->stage === 'approved' ? 'Amend' : 'Modify' }}</a>
                                 @if ($isDraft)
@@ -69,6 +72,8 @@
             <div class="pager">{{ $orders->links('partials.pager') }}</div>
         @endif
     </div>
+
+    @include('sales::livewire.partials.cr-download')
 
     @if ($selected?->contractReview)
         @php($cr = $selected->contractReview)

@@ -6,6 +6,11 @@ return [
         'title' => 'Bill of Materials',
         'items' => [
             ['label' => 'Assembly BOM', 'icon' => 'fa-solid fa-diagram-project', 'route' => 'bom.assembly.index', 'permission' => 'bom.assembly.view', 'active' => ['bom.assembly.*']],
+            ['label' => 'Engineering Changes', 'icon' => 'fa-solid fa-code-compare', 'route' => 'bom.ecos.index', 'permission' => 'bom.eco.view', 'active' => ['bom.ecos.*']],
+            ['label' => 'Deviation Authorization', 'icon' => 'fa-solid fa-triangle-exclamation', 'route' => 'bom.dars', 'permission' => 'bom.eco.view', 'active' => 'bom.dars'],
+            ['label' => 'Standard Tables', 'icon' => 'fa-solid fa-table-cells', 'route' => 'bom.std.tables', 'permission' => 'bom.std.view', 'active' => 'bom.std.tables'],
+            ['label' => 'Trim Material Designation', 'icon' => 'fa-solid fa-gears', 'route' => 'bom.std.trims', 'permission' => 'bom.std.view', 'active' => 'bom.std.trims'],
+            ['label' => 'Standard Cost Book', 'icon' => 'fa-solid fa-indian-rupee-sign', 'route' => 'bom.std.costs', 'permission' => 'bom.cost.view', 'active' => 'bom.std.costs'],
             ['label' => 'BOM Reports', 'icon' => 'fa-solid fa-chart-column', 'route' => 'bom.reports', 'permission' => 'bom.assembly.view', 'active' => 'bom.reports'],
             ['label' => 'Spec Amendment Hold', 'icon' => 'fa-solid fa-file-pen', 'route' => 'bom.spec-amendments', 'permission' => 'bom.assembly.view', 'active' => 'bom.spec-amendments'],
             ['label' => 'Part Codes', 'icon' => 'fa-solid fa-puzzle-piece', 'route' => 'bom.part-codes', 'permission' => 'bom.masters.view', 'active' => 'bom.part-codes'],

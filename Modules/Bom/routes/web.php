@@ -13,6 +13,12 @@ Route::prefix('bom')->name('bom.')->group(function () {
     Route::get('/assembly-boms/{bomNo}/print', [Page::class, 'assemblyPrint'])->name('assembly.print')->can('bom.assembly.view');
     Route::get('/assembly-boms/{bomNo}', [Page::class, 'assembly'])->name('assembly.show')->can('bom.assembly.view');
     Route::get('/reports', [Page::class, 'reports'])->name('reports')->can('bom.assembly.view');
+    Route::get('/ecos', [Page::class, 'ecoList'])->name('ecos.index')->can('bom.eco.view');
+    Route::get('/ecos/{ecoNo}', [Page::class, 'eco'])->name('ecos.show')->can('bom.eco.view');
+    Route::get('/dars', [Page::class, 'dars'])->name('dars')->can('bom.eco.view');
+    Route::get('/standard-tables', [Page::class, 'standardTables'])->name('std.tables')->can('bom.std.view');
+    Route::get('/trim-designations', [Page::class, 'trimDesignations'])->name('std.trims')->can('bom.std.view');
+    Route::get('/cost-book', [Page::class, 'costBook'])->name('std.costs')->can('bom.cost.view');
     Route::get('/import', [Page::class, 'import'])->name('import')->can('bom.masters.import');
     Route::get('/approvals', [Page::class, 'approvals'])->name('approvals')->can('bom.masters.approve');
 
