@@ -11,19 +11,27 @@
                 @can('bom.assembly.create')<button type="button" class="btn btn-primary btn-sm" wire:click="issue"><i class="fa-solid fa-paper-plane"></i> Issue for checking</button>@endcan
             @elseif ($b->stage === 'checking')
                 @can('bom.assembly.check')<button type="button" class="btn btn-primary btn-sm" wire:click="release"><i class="fa-solid fa-check"></i> Release for manufacturing</button>@endcan
-            @elseif ($b->stage === 'live')
-                @can('bom.assembly.create')<button type="button" class="btn btn-outline btn-sm" wire:click="amend" wire:confirm="Start the next revision of this BOM?"><i class="fa-solid fa-code-branch"></i> Amend</button>@endcan
             @endif
+            @can('bom.assembly.create')
+                @if (in_array($b->stage, ['draft', 'checking', 'released', 'live'], true) && ! $b->held_at)
+                    <button type="button" class="btn btn-outline btn-sm" wire:click="hold" wire:confirm="Hold serial {{ $b->serial_no }} for the manufacturing process? It can only go on through a Type B amendment."><i class="fa-solid fa-hand"></i> Hold</button>
+                @endif
+                @if ($b->stage === 'live' || $b->held_at)
+                    <button type="button" class="btn btn-outline btn-sm" @click="$dispatch('open-amend')"><i class="fa-solid fa-code-branch"></i> Amend</button>
+                @endif
+            @endcan
+            <a href="{{ route('bom.assembly.print', $b->bom_no) }}" target="_blank" class="btn btn-outline btn-sm"><i class="fa-solid fa-print"></i> Print</a>
         </div>
     </div>
     @if ($notice)<div class="alert alert-success"><i class="fa-solid fa-circle-check"></i> {{ $notice }}</div>@endif
-    @error('bom')<div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ $message }}</div>@enderror
+    @foreach (['bom', 'spare'] as $k)@error($k)<div class="alert alert-danger"><i class="fa-solid fa-circle-exclamation"></i> {{ $message }}</div>@enderror @endforeach
+    @if ($b->held_at)<div class="alert alert-danger"><i class="fa-solid fa-hand"></i> On hold for the manufacturing process since {{ $date($b->held_at) }} by {{ $b->held_by_code }}. No Assembly Order can be raised. Amend under Type B to go on.</div>@endif
     @if ($b->stage === 'draft' && $b->return_reason)<div class="alert alert-danger"><i class="fa-solid fa-rotate-left"></i> Returned: {{ $b->return_reason }}</div>@endif
 
     <div class="welcome-banner">
         <div>
             <h2 class="wb-title">{{ $b->bom_no }} &middot; {{ $b->serial_no }}</h2>
-            <p class="wb-sub">WO {{ $b->wo_no }}@if ($b->tag_no) &middot; Tag {{ $b->tag_no }}@endif &middot; BOM date {{ $date($b->bom_date) }} &middot; by {{ $b->created_by_code }}@if ($b->old_bom_no) &middot; amends {{ $b->old_bom_no }}@endif</p>
+            <p class="wb-sub">WO {{ $b->wo_no }}@if ($b->tag_no) &middot; Tag {{ $b->tag_no }}@endif &middot; BOM date {{ $date($b->bom_date) }} &middot; by {{ $b->created_by_code }}@if ($b->spare) &middot; Spare BOM @endif @if ($b->old_bom_no) &middot; amends {{ $b->old_bom_no }}@endif @if ($b->amend_type) &middot; Type {{ $b->amend_type }}@if ($b->amend_category) ({{ $categories[$b->amend_category] ?? $b->amend_category }})@endif @endif</p>
             @if ($b->released_at)<p class="wb-sub">Released by {{ $b->released_by_code }} on {{ $date($b->released_at) }}@if ($b->planned_at) &middot; For indent by {{ $b->planned_by }} on {{ $date($b->planned_at) }}@endif</p>@endif
         </div>
         <span class="badge {{ $badge }}">{{ $stages[$b->stage] ?? $b->stage }}</span>
@@ -48,6 +56,22 @@
             </div>
         @endcan
     @endif
+
+    <div class="card">
+        <div class="card-header"><h2><i class="fa-solid fa-list-check"></i>BOM progress and remarks</h2></div>
+        <div class="card-body">
+            <div class="toolbar" style="flex-wrap:wrap;margin-bottom:10px">
+                @foreach ($progressLabels as $k => $label)
+                    <label class="form-check"><input type="checkbox" wire:model="progress.{{ $k }}" @disabled($b->stage !== 'draft')> <span>{{ $label }}</span></label>
+                @endforeach
+                @if ($b->stage === 'draft')@can('bom.assembly.create')<button type="button" class="btn btn-sm btn-outline" wire:click="saveProgress">Save progress</button>@endcan @endif
+            </div>
+            <div class="fgrid">
+                <div class="form-group" style="grid-column:span 3"><label>Remarks</label><input type="text" class="form-control" maxlength="500" wire:model="remarks" @disabled(in_array($b->stage, ['superseded', 'cancelled'], true))>@error('remarks')<span class="error">{{ $message }}</span>@enderror</div>
+                @if (! in_array($b->stage, ['superseded', 'cancelled'], true))@can('bom.assembly.create')<div class="form-group" style="align-self:end"><button type="button" class="btn btn-outline" wire:click="saveRemarks">Update remarks</button></div>@endcan @endif
+            </div>
+        </div>
+    </div>
 
     <div class="card">
         <div class="card-header"><h2><i class="fa-solid fa-list"></i>Part numbers ({{ $lines->count() }})</h2></div>
@@ -81,6 +105,34 @@
                 @endforelse
                 </tbody>
             </table>
+        </div>
+    </div>
+
+    @if ($history->isNotEmpty())
+        <div class="card">
+            <div class="card-header"><h2><i class="fa-solid fa-clock-rotate-left"></i>History</h2></div>
+            <div class="table-wrap"><table class="list">
+                <thead><tr><th>Date</th><th>Step</th><th>By</th><th>Note</th></tr></thead>
+                <tbody>@foreach ($history as $h)<tr><td>{{ \Illuminate\Support\Carbon::parse($h->at)->format('d-m-Y H:i') }}</td><td>{{ ucfirst($h->event) }}</td><td>{{ $h->by_code }}</td><td>{{ $h->note }}</td></tr>@endforeach</tbody>
+            </table></div>
+        </div>
+    @endif
+
+    <div class="modal-backdrop" x-data="{ open: false }" x-show="open" x-cloak x-transition.opacity @open-amend.window="open = true" @keydown.escape.window="open = false" @click.self="open = false">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="amend-title">
+            <div class="modal-header"><h2 id="amend-title"><i class="fa-solid fa-code-branch"></i> BOM Amendment</h2><button type="button" class="modal-close" @click="open = false" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
+            <div class="modal-body">
+                @foreach ($amendTypes as $k => $label)
+                    @if (! ($k === 'A' && $b->held_at))
+                        <label class="form-check" style="margin-bottom:8px"><input type="radio" value="{{ $k }}" wire:model="amendType"> <span>{{ $label }}</span></label>
+                    @endif
+                @endforeach
+                @error('amend_type')<span class="error">{{ $message }}</span>@enderror
+                <div class="form-group" style="margin-top:10px"><label>BOM amendment category *</label>
+                    <select class="form-control" wire:model="amendCategory"><option value="">Choose</option>@foreach ($categories as $c => $n)<option value="{{ $c }}">{{ $n }}</option>@endforeach</select>
+                    @error('amend_category')<span class="error">{{ $message }}</span>@enderror</div>
+            </div>
+            <div class="modal-footer"><span style="flex:1"></span><button type="button" class="btn btn-outline" @click="open = false">Cancel</button><button type="button" class="btn btn-primary" wire:click="amend">Apply</button></div>
         </div>
     </div>
 </div>

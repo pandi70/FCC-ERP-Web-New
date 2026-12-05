@@ -10,7 +10,9 @@ use Modules\Bom\Support\BomMasters;
 Route::prefix('bom')->name('bom.')->group(function () {
     Route::get('/spec-amendments', [Page::class, 'specAmendments'])->name('spec-amendments')->can('bom.assembly.view');
     Route::get('/assembly-boms', [Page::class, 'assemblyList'])->name('assembly.index')->can('bom.assembly.view');
+    Route::get('/assembly-boms/{bomNo}/print', [Page::class, 'assemblyPrint'])->name('assembly.print')->can('bom.assembly.view');
     Route::get('/assembly-boms/{bomNo}', [Page::class, 'assembly'])->name('assembly.show')->can('bom.assembly.view');
+    Route::get('/reports', [Page::class, 'reports'])->name('reports')->can('bom.assembly.view');
     Route::get('/import', [Page::class, 'import'])->name('import')->can('bom.masters.import');
     Route::get('/approvals', [Page::class, 'approvals'])->name('approvals')->can('bom.masters.approve');
 

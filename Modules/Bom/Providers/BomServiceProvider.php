@@ -6,8 +6,10 @@ use App\Support\ModuleServiceProvider;
 use Livewire\Livewire;
 use Modules\Bom\Console\ImportDocuments;
 use Modules\Bom\Console\ImportMaster;
+use Modules\Bom\Console\ImportOldBomHistory;
 use Modules\Bom\Livewire\AssemblyBomForm;
 use Modules\Bom\Livewire\AssemblyBomList;
+use Modules\Bom\Livewire\BomReports;
 use Modules\Bom\Livewire\MasterApprovals;
 use Modules\Bom\Livewire\MasterForm;
 use Modules\Bom\Livewire\MasterImport;
@@ -52,9 +54,10 @@ class BomServiceProvider extends ModuleServiceProvider
         Livewire::component('bom.spec-amendments', SpecAmendments::class);
         Livewire::component('bom.assembly-list', AssemblyBomList::class);
         Livewire::component('bom.assembly-form', AssemblyBomForm::class);
+        Livewire::component('bom.reports', BomReports::class);
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ImportDocuments::class, ImportMaster::class]);
+            $this->commands([ImportDocuments::class, ImportMaster::class, ImportOldBomHistory::class]);
         }
     }
 }

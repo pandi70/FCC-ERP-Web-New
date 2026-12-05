@@ -26,6 +26,8 @@ class AssemblyBomList extends Component
 
     public string $copyFrom = '';
 
+    public string $spareSerial = '';
+
     public function mount(): void
     {
         Gate::authorize('bom.assembly.view');
@@ -47,14 +49,24 @@ class AssemblyBomList extends Component
         return $this->redirectRoute('bom.assembly.show', $bom->bom_no);
     }
 
+    /** Desktop BOM - Spare: the spare part's own BOM, released at once. */
+    public function createSpare(AssemblyBomService $service)
+    {
+        Gate::authorize('bom.assembly.create');
+        $this->validate(['spareSerial' => ['required', 'string']], ['spareSerial.required' => 'Kindly select the spare serial number.']);
+        $bom = $service->createSpare(app(UnitContext::class)->id(), $this->spareSerial, auth()->user());
+
+        return $this->redirectRoute('bom.assembly.show', $bom->bom_no);
+    }
+
     public function render(AssemblyBomService $service): View
     {
         $term = trim($this->search);
         $rows = DB::table('bom_assemblies as b')->leftJoin('mrp_serials as s', 's.serial_no', '=', 'b.serial_no')
             ->when($term !== '', fn ($q) => $q->where(fn ($w) => $w->where('b.bom_no', 'like', "%{$term}%")->orWhere('b.serial_no', 'like', "%{$term}%")->orWhere('b.wo_no', 'like', "%{$term}%")->orWhere('b.tag_no', 'like', "%{$term}%")))
             ->when($this->stage !== '', fn ($q) => $q->where('b.stage', $this->stage))
-            ->orderByDesc('b.id')->selectRaw('b.*, s.assembly_date, (SELECT COUNT(*) FROM bom_assembly_lines l WHERE l.bom_no = b.bom_no) as line_count')->paginate(25);
+            ->orderByDesc('b.id')->selectRaw('b.*, s.assembly_date, s.status as serial_status, (SELECT COUNT(*) FROM bom_assembly_lines l WHERE l.bom_no = b.bom_no) as line_count')->paginate(25);
 
-        return view('bom::livewire.assembly-list', ['rows' => $rows, 'stages' => AssemblyBomService::STAGES, 'serials' => $service->serialsWithoutBom(app(UnitContext::class)->id())]);
+        return view('bom::livewire.assembly-list', ['rows' => $rows, 'stages' => AssemblyBomService::STAGES, 'serials' => $service->serialsWithoutBom(app(UnitContext::class)->id()), 'spares' => $service->spareSerials(app(UnitContext::class)->id())]);
     }
 }

@@ -11,14 +11,19 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Assembly BOM of a serial (desktop BOM Creation, Step 4 BOM Checking / Release, release for indent).
- * draft -> checking -> released (Engineering) -> live (Planning: MRP now plans it). Amending makes the next -NN revision,
- * and the old revision stays live until the new one replaces it. The old status columns are kept as MRP reads them.
+ * draft -> checking -> released (Engineering) -> live (Planning: MRP now plans it). Amending makes the next -NN revision:
+ * under Type A the old revision stays live until the new one replaces it, under Type B MRP drops it at once.
+ * A hold stops manufacturing for the serial. The old status columns are kept as MRP reads them.
  */
 class AssemblyBomService
 {
     public const STAGES = ['draft' => 'Draft', 'checking' => 'For checking', 'released' => 'Released', 'live' => 'Live for MRP', 'superseded' => 'Superseded', 'cancelled' => 'Cancelled'];
 
     public const SECTIONS = ['A' => 'Valve body / bonnet', 'B' => 'Trim parts', 'C' => 'Actuator', 'D' => 'Accessories', 'E' => 'Fittings and tubings'];
+
+    public const AMEND_TYPES = ['A' => 'Type A: MRP goes on with the existing BOM until the amendment is released', 'B' => 'Type B: MRP stops for the existing BOM at once'];
+
+    public const PROGRESS = ['done_body' => 'Valve body / bonnet', 'done_trim' => 'Trim parts', 'done_actuator' => 'Actuator', 'done_accessories' => 'Accessories'];
 
     public function __construct(private NumberingService $numbers) {}
 
@@ -141,15 +146,17 @@ class AssemblyBomService
             throw ValidationException::withMessages(['bom' => 'Add part numbers before issuing the BOM for checking.']);
         }
         $this->update($bomNo, ['stage' => 'checking', 'issued_by_code' => $this->code($by), 'issued_at' => now(), 'return_reason' => null]);
+        $this->event($bomNo, 'issued', $by);
     }
 
-    public function returnForCorrection(string $bomNo, string $reason): void
+    public function returnForCorrection(string $bomNo, string $reason, ?User $by = null): void
     {
         $this->mustBe($bomNo, 'checking', 'Only a BOM under checking can be returned.');
         if (trim($reason) === '') {
             throw ValidationException::withMessages(['reason' => 'Kindly enter the reason.']);
         }
         $this->update($bomNo, ['stage' => 'draft', 'return_reason' => mb_substr(trim($reason), 0, 300)]);
+        $this->event($bomNo, 'returned', $by, trim($reason));
     }
 
     /** Engineering release. Refused while a part is unapproved or a made part or cluster has nothing under it (desktop ReleasedFunction). */
@@ -170,6 +177,7 @@ class AssemblyBomService
             }
         }
         $this->update($bomNo, ['stage' => 'released', 'status' => 1, 'process_status' => 1, 'released_by_code' => $this->code($by), 'released_at' => now()]);
+        $this->event($bomNo, 'released', $by);
     }
 
     /** MS-4B and MS-6B from the serial's released schedule, to offer when Planning releases. @return array{0: ?string, 1: ?string} */
@@ -198,13 +206,40 @@ class AssemblyBomService
             DB::table('mrp_serials')->where('serial_no', $bom->serial_no)->update(['bom_no' => $bomNo, 'assembly_date' => $assemblyDate, 'delivery_date' => $exWorksDate, 'old_status' => $amended ? 2 : (int) ($serial->status ?? 0),
                 'status' => $amended ? 5 : 2, 'updated_at' => now()]);
             DB::table('bom_spec_amendments')->where('serial_no', $bom->serial_no)->whereNull('bom_no')->where('cancelled', false)->update(['bom_no' => $bomNo, 'updated_at' => now()]);
+            $this->event($bomNo, 'planned', $by, "MS-4B {$assemblyDate}, MS-6B {$exWorksDate}");
         });
     }
 
-    /** Next revision as a draft copy; the current one stays live until this one is released. */
-    public function amend(string $bomNo, User $by): object
+    /**
+     * Desktop BOM Amendment. Type A: the next -NN revision as a draft copy, and the current one stays live until it is released.
+     * Type B: the same, but MRP stops planning the current one at once. A held BOM can only be amended under Type B,
+     * and one not yet live simply reopens as a draft.
+     */
+    public function amend(string $bomNo, User $by, string $type = 'A', ?string $category = null): object
     {
-        $bom = $this->mustBe($bomNo, 'live', 'Only a live BOM can be amended.');
+        $bom = $this->find($bomNo);
+        $type = strtoupper(trim($type));
+        if (! isset(self::AMEND_TYPES[$type])) {
+            throw ValidationException::withMessages(['amend_type' => 'Kindly select any one option for Amend.']);
+        }
+        if ($category === null || ! DB::table('bom_amendment_categories')->where('code', $category)->exists()) {
+            throw ValidationException::withMessages(['amend_category' => 'Kindly choose BOM Amendment Category.']);
+        }
+        $held = $bom->held_at !== null;
+        if ($held && $type === 'A') {
+            throw ValidationException::withMessages(['amend_type' => 'A held BOM can only be amended under Type B.']);
+        }
+        if ($held && $bom->stage !== 'live') {
+            return DB::transaction(function () use ($bom, $bomNo, $category, $by) {
+                $this->update($bomNo, ['stage' => 'draft', 'status' => 0, 'process_status' => 0, 'amend_type' => 'B', 'amend_category' => $category] + $this->endHold($bom));
+                $this->event($bomNo, 'amended', $by, 'Type B: hold ended, reopened for editing');
+
+                return $this->find($bomNo);
+            });
+        }
+        if ($bom->stage !== 'live') {
+            throw ValidationException::withMessages(['bom' => 'Only a live BOM can be amended.']);
+        }
         $base = explode('-', $bomNo)[0];
         if (DB::table('bom_assemblies')->where('serial_no', $bom->serial_no)->whereIn('stage', ['draft', 'checking', 'released'])->exists()) {
             throw ValidationException::withMessages(['bom' => 'An amendment of this serial is already open.']);
@@ -212,13 +247,107 @@ class AssemblyBomService
         $last = DB::table('bom_assemblies')->where('bom_no', 'like', "{$base}-%")->pluck('bom_no')->map(fn ($n) => (int) substr($n, strlen($base) + 1))->max() ?? 0;
         $no = $base.'-'.str_pad((string) ($last + 1), 2, '0', STR_PAD_LEFT);
 
-        return DB::transaction(function () use ($bom, $bomNo, $no, $by) {
-            DB::table('bom_assemblies')->insert(['bom_no' => $no, 'old_bom_no' => $bomNo, 'bom_date' => now()->toDateString(), 'wo_no' => $bom->wo_no, 'serial_no' => $bom->serial_no, 'tag_no' => $bom->tag_no, 'stage' => 'draft',
-                'automation' => $bom->automation, 'created_by_code' => $this->code($by), 'created_at' => now(), 'updated_at' => now()]);
+        return DB::transaction(function () use ($bom, $bomNo, $no, $by, $type, $category, $held) {
+            DB::table('bom_assemblies')->insert(['bom_no' => $no, 'old_bom_no' => $bomNo, 'amend_type' => $type, 'amend_category' => $category, 'bom_date' => now()->toDateString(), 'wo_no' => $bom->wo_no, 'serial_no' => $bom->serial_no,
+                'tag_no' => $bom->tag_no, 'stage' => 'draft', 'automation' => $bom->automation, 'spare' => (bool) ($bom->spare ?? false), 'created_by_code' => $this->code($by), 'created_at' => now(), 'updated_at' => now()]);
             $this->copyLines($bomNo, $no);
+            if ($type === 'B') {
+                // MRP reads process status 7 as amended under Type B and leaves the BOM out
+                $this->update($bomNo, ['stage' => 'superseded', 'process_status' => 7] + ($held ? $this->endHold($bom) : []));
+            }
+            $this->event($bomNo, 'amended', $by, "Type {$type} into {$no}");
 
             return $this->find($no);
         });
+    }
+
+    /** Desktop Hold (manufacturing process): the serial cannot get an Assembly Order until the BOM is amended under Type B. */
+    public function hold(string $bomNo, User $by): void
+    {
+        $bom = $this->find($bomNo);
+        if (! in_array($bom->stage, ['draft', 'checking', 'released', 'live'], true)) {
+            throw ValidationException::withMessages(['bom' => 'Only an open or live BOM can be held.']);
+        }
+        if ($bom->held_at !== null) {
+            throw ValidationException::withMessages(['bom' => 'This BOM is already on hold.']);
+        }
+        if (DB::table('str_issue_orders')->where('serial_no', $bom->serial_no)->where('iss_type', 0)->where('system_generated', true)->where('completed', '!=', 5)->exists()) {
+            throw ValidationException::withMessages(['bom' => 'Assembly order raised, not able to hold.']);
+        }
+        DB::transaction(function () use ($bom, $bomNo, $by) {
+            $status = DB::table('mrp_serials')->where('serial_no', $bom->serial_no)->value('status');
+            $this->update($bomNo, ['held_at' => now(), 'held_by_code' => $this->code($by), 'held_from_status' => $status]);
+            DB::table('mrp_serials')->where('serial_no', $bom->serial_no)->update(['status' => 3, 'updated_at' => now()]);
+            $this->event($bomNo, 'held', $by, 'Manufacturing process');
+        });
+    }
+
+    /** Clears the hold and gives the serial its status back. @return array<string, null> */
+    private function endHold(object $bom): array
+    {
+        if ($bom->held_at !== null && $bom->held_from_status !== null) {
+            DB::table('mrp_serials')->where('serial_no', $bom->serial_no)->where('status', 3)->update(['status' => $bom->held_from_status, 'updated_at' => now()]);
+        }
+
+        return ['held_at' => null, 'held_by_code' => null, 'held_from_status' => null];
+    }
+
+    /** Desktop BOM - Spare: open spare serials with no BOM, leaving out trading items and the SD, SW, WE and WD orders. @return Collection<int, object> */
+    public function spareSerials(int $unit): Collection
+    {
+        $taken = DB::table('bom_assemblies')->whereNotIn('stage', ['superseded', 'cancelled'])->whereNotNull('serial_no')->pluck('serial_no')->flip();
+
+        return DB::table('mrp_serials')->where('unit', $unit)->where('spare', true)->whereNotIn('status', [4, 10])->where('manufacture_status', '!=', 'Trading')->whereColumn('qty', '>', 'issued_qty')
+            ->orderBy('wo_no')->orderBy('serial_no')->get(['wo_no', 'serial_no', 'tag_no', 'qty'])
+            ->reject(fn ($s) => isset($taken[$s->serial_no]) || in_array(substr((string) $s->wo_no, -2), ['SD', 'SW', 'WE', 'WD'], true))->values();
+    }
+
+    /** A spare's BOM is the spare part itself, made from its tree or cluster, and is released at once without checking. */
+    public function createSpare(int $unit, string $serialNo, User $by): object
+    {
+        $serial = $this->spareSerials($unit)->firstWhere('serial_no', $serialNo)
+            ?? throw ValidationException::withMessages(['spare' => 'This serial is not an open spare without a BOM.']);
+        [$type] = $this->partType((string) $serial->tag_no);
+        if ($type === 'P') {
+            throw ValidationException::withMessages(['spare' => "Tree/Cluster not available for the part number {$serial->tag_no} at {$serialNo}."]);
+        }
+
+        return DB::transaction(function () use ($unit, $serial, $by) {
+            $no = $this->create($unit, $serial->serial_no, $by)->bom_no;
+            $this->addLine($no, (string) $serial->tag_no, (float) $serial->qty, null);
+            $this->update($no, ['spare' => true, 'stage' => 'released', 'status' => 1, 'process_status' => 1, 'released_by_code' => $this->code($by), 'released_at' => now()]);
+            $this->event($no, 'spare', $by, 'Spare BOM released from the part tree');
+
+            return $this->find($no);
+        });
+    }
+
+    /** Desktop BOM progress status: which sections are done. Only while the BOM is a draft. @param array<string, bool> $done */
+    public function setProgress(string $bomNo, array $done): void
+    {
+        $this->mustBeDraft($bomNo);
+        $this->update($bomNo, collect(self::PROGRESS)->keys()->mapWithKeys(fn ($k) => [$k => (bool) ($done[$k] ?? false)])->all());
+    }
+
+    /** Desktop Update BOM Remarks. */
+    public function setRemarks(string $bomNo, string $remarks): void
+    {
+        $bom = $this->find($bomNo);
+        if (in_array($bom->stage, ['superseded', 'cancelled'], true)) {
+            throw ValidationException::withMessages(['remarks' => 'This BOM is no longer in use.']);
+        }
+        $this->update($bomNo, ['remarks' => mb_substr(trim($remarks), 0, 500) ?: null]);
+    }
+
+    /** @return Collection<int, object> */
+    public function history(string $bomNo): Collection
+    {
+        return DB::table('bom_events')->where('bom_no', $bomNo)->orderBy('at')->orderBy('id')->get();
+    }
+
+    private function event(string $bomNo, string $event, ?User $by, ?string $note = null): void
+    {
+        DB::table('bom_events')->insert(['bom_no' => $bomNo, 'event' => $event, 'by_code' => $by ? $this->code($by) : null, 'at' => now(), 'note' => $note ? mb_substr($note, 0, 300) : null]);
     }
 
     private function mustBeDraft(string $bomNo): object
@@ -229,6 +358,9 @@ class AssemblyBomService
     private function mustBe(string $bomNo, string $stage, string $message): object
     {
         $bom = $this->find($bomNo);
+        if ($bom->held_at !== null) {
+            throw ValidationException::withMessages(['bom' => 'This BOM is on hold. Amend it under Type B to go on.']);
+        }
         if ($bom->stage !== $stage) {
             throw ValidationException::withMessages(['bom' => $message]);
         }

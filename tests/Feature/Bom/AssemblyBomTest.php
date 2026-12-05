@@ -99,9 +99,9 @@ class AssemblyBomTest extends TestCase
         $this->assertSame(1.0, (float) DB::table('mrp_shortages')->where('serial_no', 'S-1')->where('part_number', 'CASTING')->value('to_order'));
 
         // Amendment: the old BOM keeps planning until the new one goes live
-        $new = $this->boms->amend($no, auth()->user())->bom_no;
+        $new = $this->boms->amend($no, auth()->user(), 'A', '5')->bom_no;
         $this->assertSame("{$no}-01", $new);
-        $this->refused('bom', fn () => $this->boms->amend($no, auth()->user()));
+        $this->refused('bom', fn () => $this->boms->amend($no, auth()->user(), 'A', '5'));
         $this->boms->addLine($new, 'GASKET', 2, 'B');
         app(MrpRunner::class)->run(1, 'test');
         $this->assertSame(0, DB::table('mrp_shortages')->where('part_number', 'GASKET')->count());
