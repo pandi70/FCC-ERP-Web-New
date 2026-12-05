@@ -22,6 +22,24 @@ class ImportOldStandards extends Command
     public function handle(StandardTableService $tables): int
     {
         $dir = rtrim($this->argument('folder'), '/\\');
+        if (! is_dir($dir)) {
+            $this->error("Folder not found: {$dir}");
+
+            return self::FAILURE;
+        }
+        // Unzipping often leaves the files one folder down (old-std-csv/old-std-csv/...): look there too.
+        if (! is_file("{$dir}/trim_suffix.csv") && ($nested = glob("{$dir}/*/trim_suffix.csv"))) {
+            $dir = dirname($nested[0]);
+            $this->line("Using {$dir}");
+        }
+        $missing = array_values(array_filter(['trim_suffix.csv', 'trim.csv', 'cost.csv', 'A001.csv'], fn ($f) => ! is_file("{$dir}/{$f}")));
+        if ($missing) {
+            $found = array_map('basename', array_slice(glob("{$dir}/*") ?: [], 0, 10));
+            $this->error("{$dir} does not hold the old standard CSVs (missing: ".implode(', ', $missing).').');
+            $this->line('Found there: '.($found ? implode(', ', $found) : 'nothing'));
+
+            return self::FAILURE;
+        }
         $s = fn ($v, int $max = 60) => ($v = trim((string) $v)) === '' || strtoupper($v) === 'NULL' ? '' : mb_substr($v, 0, $max);
         $b = fn ($v) => in_array(strtolower(trim((string) $v)), ['true', '1'], true);
         $t = fn ($v) => ($v = trim((string) $v)) === '' || str_starts_with($v, '1900') ? null : Carbon::parse($v)->toDateTimeString();
