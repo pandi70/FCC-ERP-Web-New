@@ -77,4 +77,8 @@ return [
     'cr_valve_style' => ['label' => 'Valve style', 'group' => 'CR Checklist', 'legacy_table' => 'CRNewValveStyle'],
     'cr_warranty' => ['label' => 'Warranty period', 'group' => 'CR Checklist', 'legacy_table' => 'CRNewWarranty'],
     'cr_packing_preservation' => ['label' => 'Packing and preservation', 'group' => 'CR Checklist', 'legacy_table' => 'CRNewPackingPreservation'],
+
+    // ---- Assembly
+    'aan_delay_reason' => ['label' => 'AIR delay reason', 'group' => 'Assembly', 'legacy_table' => 'AANdelayreason'],
+    'valve_primer' => ['label' => 'Valve primer', 'group' => 'Assembly', 'legacy_table' => 'Valveprimemaster'],
 ];

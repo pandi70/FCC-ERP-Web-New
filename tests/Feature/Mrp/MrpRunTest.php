@@ -9,6 +9,7 @@ use Livewire\Livewire;
 use Modules\Mrp\Livewire\MrpDashboard;
 use Modules\Mrp\Livewire\ShortageList;
 use Modules\Mrp\Services\MrpRunner;
+use Modules\Stores\Services\IssueService;
 use Tests\TestCase;
 
 class MrpRunTest extends TestCase
@@ -127,5 +128,19 @@ class MrpRunTest extends TestCase
         $this->assertSame(2, DB::table('mrp_runs')->count());
         $this->assertSame(1, DB::table('mrp_shortages')->where('serial_no', 'S-1')->where('part_number', 'BODY')->count());
         Livewire::test(ShortageList::class)->assertSee('BODY')->call('export')->assertFileDownloaded();
+    }
+
+    public function test_a_newly_released_bom_gets_its_indents_and_opens_for_the_assembly_order(): void
+    {
+        DB::table('mrp_serials')->insert(['unit' => 1, 'wo_no' => '260002VD', 'serial_no' => 'S-3', 'bom_no' => 'B3', 'qty' => 1, 'assembly_date' => '2026-11-25', 'status' => 2, 'old_status' => 0, 'hold_status' => 'R', 'manufacture_status' => 'Manufactured']);
+        DB::table('bom_assemblies')->insert(['bom_no' => 'B3', 'serial_no' => 'S-3', 'status' => 2, 'process_status' => 2, 'planned_delivery' => '2026-12-05', 'planned_by' => 'E1']);
+        DB::table('bom_assembly_lines')->insert(['bom_no' => 'B3', 'sno' => 1, 'part_number' => 'BODY', 'qty' => 1, 'part_type' => 'M', 'part_name' => 'TREE1']);
+        $this->assertSame([], app(IssueService::class)->availableBoms(1)->pluck('serial_no')->all(), 'no assembly order before MRP');
+
+        app(MrpRunner::class)->run(1, 'test');
+        $this->assertNotNull($this->row('S-3', 'BODY'));
+        $this->assertSame(2, (int) DB::table('mrp_serials')->where('serial_no', 'S-3')->value('old_status'));
+        $this->assertSame(['S-3'], app(IssueService::class)->availableBoms(1)->pluck('serial_no')->all());
+        $this->assertSame(2, (int) DB::table('mrp_serials')->where('serial_no', 'S-1')->value('old_status'), 'amended serials keep theirs');
     }
 }

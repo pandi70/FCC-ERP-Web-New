@@ -5,11 +5,13 @@ namespace Modules\Stores\Livewire;
 use App\Support\UnitContext;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Modules\Purchase\Models\PurchaseOrder;
 use Modules\Stores\Services\GrnService;
+use Modules\Stores\Services\StockService;
 
 /** Raise a Goods Receipt Note against an approved PO (desktop Stores GRNDetails). */
 class GrnForm extends Component
@@ -62,7 +64,21 @@ class GrnForm extends Component
             'form.stores_remarks' => $text(500), 'lines.*.qty' => ['nullable', 'numeric', 'min:0'], 'lines.*.batch_no' => $text(40), 'lines.*.weight' => ['nullable', 'numeric', 'min:0'], 'lines.*.hs_code' => $text(20),
         ], ['form.invoice_no.required' => 'Kindly enter the Invoice / DC number.', 'form.gate_no.required' => 'Kindly enter the gate serial number.'],
             ['orderId' => 'PO', 'form.invoice_date' => 'invoice date', 'form.gate_date' => 'gate date', 'form.grn_date' => 'GRN date']);
-        $grn = $service->receive($this->order() ?? abort(404), $this->form, $this->lines, auth()->user());
+        $order = $this->order();
+        if ($order === null) {
+            throw ValidationException::withMessages(['orderId' => 'Kindly select an open approved PO.']);
+        }
+        try {
+            $grn = $service->receive($order, $this->form, $this->lines, auth()->user());
+        } catch (ValidationException $e) {
+            // The service names header fields without the form. prefix; move them onto the inputs that show them.
+            $header = ['grn_date', 'invoice_no', 'invoice_date', 'gate_no', 'gate_date'];
+            $errors = [];
+            foreach ($e->errors() as $key => $messages) {
+                $errors[in_array($key, $header, true) ? "form.{$key}" : $key] = $messages;
+            }
+            throw ValidationException::withMessages($errors);
+        }
         session()->flash('status', "GRN {$grn->grn_no} saved. It now waits for Quality.");
 
         return $this->redirectRoute('stores.grns.show', $grn);
@@ -72,6 +88,7 @@ class GrnForm extends Component
     {
         return view('stores::livewire.grn-form', [
             'order' => $this->order(),
+            'openMonth' => app(StockService::class)->openMonth(app(UnitContext::class)->id()),
             'orders' => $service->receivableOrders(app(UnitContext::class)->id())->get(['id', 'po_no', 'po_date', 'supplier_id']),
             'transporters' => DB::table('str_transporters')->orderBy('name')->pluck('name', 'id')->all(),
         ]);

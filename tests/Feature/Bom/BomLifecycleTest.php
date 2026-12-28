@@ -14,6 +14,7 @@ use Modules\Bom\Livewire\BomReports;
 use Modules\Bom\Services\AssemblyBomService;
 use Modules\Bom\Services\BomReportService;
 use Modules\Mrp\Services\MrpRunner;
+use Modules\Stores\Services\IssueService;
 use Tests\TestCase;
 
 class BomLifecycleTest extends TestCase
@@ -152,7 +153,8 @@ class BomLifecycleTest extends TestCase
         $bom = $this->boms->createSpare(1, 'SP-1', auth()->user());
         $this->assertSame(['released', true, 1, 1], [$bom->stage, (bool) $bom->spare, (int) $bom->status, (int) $bom->process_status]);
         $line = DB::table('bom_assembly_lines')->where('bom_no', $bom->bom_no)->first();
-        $this->assertSame(['SPARE-PLUG', 3.0, 'M', 'TREE2'], [$line->part_number, (float) $line->qty, $line->part_type, $line->part_name]);
+        $this->assertSame(['SPARE-PLUG', 1.0, 'M', 'TREE2'], [$line->part_number, (float) $line->qty, $line->part_type, $line->part_name], 'one per unit, as the desktop');
+        $this->assertSame(['SPARE-PLUG' => 3.0], app(IssueService::class)->orderParts($bom->bom_no, 3), 'the order for the 3 spares asks for 3, not 9');
         $this->assertSame(['SP-2'], $this->boms->spareSerials(1)->pluck('serial_no')->all());
 
         $this->boms->releaseForIndent($bom->bom_no, '2026-12-20', '2027-01-10', auth()->user());

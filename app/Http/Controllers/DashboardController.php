@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Support\UnitContext;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
@@ -72,6 +73,10 @@ class DashboardController extends Controller
             'stock_parts' => ['value' => DB::table('str_stock')->where('on_hand', '>', 0)->count(), 'label' => 'parts in stock'],
             'open_shop_orders' => ['value' => DB::table('ms_shop_orders')->whereNull('cancel_by_code')->whereRaw('qty - acc_qty - rej_qty > 0')->count(), 'label' => 'open shop orders'],
             'ppc_orders' => ['value' => DB::table('ppc_assembly_orders')->where('status', '0')->count(), 'label' => 'orders raised'],
+            'aans_awaiting_qa' => ['value' => DB::table('asm_aans')->where('unit', app(UnitContext::class)->id())->whereNull('final_on')->count(), 'label' => 'AANs awaiting Quality'],
+            'serials_without_lot' => ['value' => DB::table('mrp_serials as m')->leftJoin('rel_shipment_lots as l', 'l.serial_no', '=', 'm.serial_no')->whereNull('l.id')
+                ->where('m.unit', app(UnitContext::class)->id())->where('m.manufacture_status', 'Manufactured')->where('m.hold_status', 'R')->where('m.status', '<>', 4)
+                ->whereRaw('m.qty - m.despatch_qty > 0')->count(), 'label' => 'released serials without a lot'],
             'active_users' => ['value' => User::where('is_active', true)->count(), 'label' => 'active users'],
             default => null,
         };

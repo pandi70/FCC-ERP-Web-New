@@ -50,7 +50,11 @@ class MrpRunner
         }
         [$indents, $total] = $this->indents($unit, $id, $start, $coverStart);
 
-        DB::transaction(function () use ($unit, $id, $indents, $total) {
+        DB::transaction(function () use ($unit, $id, $indents, $total, $demands) {
+            // A newly released BOM has its indents raised now: the serial may get its assembly order from here on
+            // (VB6 CreateIndentsMain ReleaseIndentsMain -> UpdateWODetailsStatus sets oldSstatus = 2).
+            DB::table('mrp_serials')->where('unit', $unit)->whereIn('serial_no', array_unique(array_column($demands, 'serial')))
+                ->where('status', 2)->whereNotIn('old_status', [2, 3, 5, 6, 10])->update(['old_status' => 2, 'updated_at' => now()]);
             DB::table('mrp_shortages')->where('unit', $unit)->delete();
             DB::table('mrp_indents')->where('unit', $unit)->delete();
             foreach (array_chunk(array_map(fn ($r) => $r + ['unit' => $unit, 'run_id' => $id], $this->rows), 500) as $chunk) {

@@ -184,4 +184,21 @@ class GrnAndInspectionTest extends TestCase
             ->set('form.qa_date', '2026-11-06')->call('save')->assertHasNoErrors()->assertRedirect();
         $this->assertSame(2.0, app(StockService::class)->balance(1, self::PART));
     }
+
+    public function test_form_shows_the_service_refusals(): void
+    {
+        $form = Livewire::test(GrnForm::class)->set('orderId', (string) $this->po->id)
+            ->set('form.invoice_no', 'INV-9')->set('form.invoice_date', '2026-11-04')->set('form.gate_no', 'G9')->set('lines.1.qty', 3);
+
+        // Today (6 Nov) is fine; a December date is past the open month and must show on the GRN date input.
+        $form->set('form.grn_date', '2026-12-01')->set('form.gate_date', '2026-11-05')->call('save')
+            ->assertHasErrors(['form.grn_date'])->assertSee('GRN not saved')->assertSee('Nov 2026 stock is not closed yet');
+        $form->set('form.grn_date', '2026-11-05')->set('form.gate_date', '2026-11-06')->call('save')->assertHasErrors(['form.gate_date']);
+        $form->set('form.gate_date', '2026-11-05')->set('lines.1.qty', 0)->call('save')->assertHasErrors(['lines'])->assertSee('Kindly enter the qty.');
+        $form->set('lines.1.qty', 3)->call('save')->assertHasNoErrors()->assertRedirect();
+
+        Livewire::test(GrnForm::class)->set('orderId', (string) $this->po->id)->set('form.grn_date', '2026-11-05')->set('form.invoice_no', 'INV-9')
+            ->set('form.invoice_date', '2026-11-04')->set('form.gate_no', 'G10')->set('form.gate_date', '2026-11-05')->set('lines.1.qty', 1)
+            ->call('save')->assertHasErrors(['form.invoice_no']);
+    }
 }

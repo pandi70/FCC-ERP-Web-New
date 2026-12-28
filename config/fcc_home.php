@@ -61,9 +61,28 @@ return [
         'sections' => [
             ['title' => 'PPC', 'route' => 'ppc.orders', 'permission' => 'ppc.view', 'icon' => 'fa-solid fa-industry', 'color' => '#c2410c', 'stat' => 'ppc_orders',
                 'description' => 'Production orders, paint index and MS-5C.', 'items' => [
-                    ['label' => 'Master Production Plan'], ['label' => 'Assembly Order', 'route' => 'ppc.orders', 'permission' => 'ppc.view'], ['label' => 'Paint Index', 'route' => 'ppc.paint-index', 'permission' => 'ppc.view'], ['label' => 'Design Validation Plan', 'route' => 'ppc.validation', 'permission' => 'ppc.view'], ['label' => 'PPC Reports', 'route' => 'ppc.reports', 'permission' => 'ppc.view'], ['label' => 'Assembly Running Card'], ['label' => 'Product Release Request'],
+                    ['label' => 'Master Production Plan'], ['label' => 'Assembly Order', 'route' => 'ppc.orders', 'permission' => 'ppc.view'], ['label' => 'Paint Index', 'route' => 'ppc.paint-index', 'permission' => 'ppc.view'], ['label' => 'Design Validation Plan', 'route' => 'ppc.validation', 'permission' => 'ppc.view'], ['label' => 'PPC Reports', 'route' => 'ppc.reports', 'permission' => 'ppc.view'], ['label' => 'Assembly Running Card', 'route' => 'assembly.running-card', 'permission' => 'assembly.view'], ['label' => 'Product Release Request'],
                 ]],
-            ['title' => 'Product Release', 'items' => [['label' => 'Valve Test Certification'], ['label' => 'Packing Slip'], ['label' => 'Invoice & Packing List']]],
+            ['title' => 'Assembly', 'route' => 'assembly.air', 'permission' => 'assembly.view', 'icon' => 'fa-solid fa-screwdriver-wrench', 'color' => '#0891b2', 'stat' => 'aans_awaiting_qa',
+                'description' => 'Inspection requests, running card, WIP and AAN.', 'items' => [
+                    ['label' => 'Assembly Inspection Request', 'route' => 'assembly.air', 'permission' => 'assembly.view'],
+                    ['label' => 'Assembly Running Card', 'route' => 'assembly.running-card', 'permission' => 'assembly.view'],
+                    ['label' => 'Assembly WIP', 'route' => 'assembly.wip', 'permission' => 'assembly.view'],
+                    ['label' => 'AAN (Quality)', 'route' => 'assembly.aan-quality', 'permission' => 'assembly.view'],
+                    ['label' => 'AAN (Stores)', 'route' => 'assembly.aan-stores', 'permission' => 'assembly.view'],
+                    ['label' => 'TPI Schedule', 'route' => 'assembly.tpi', 'permission' => 'assembly.view'],
+                    ['label' => 'Packing Box Ready', 'route' => 'assembly.packing-box', 'permission' => 'assembly.view'],
+                    ['label' => 'Assembly Reports', 'route' => 'assembly.reports', 'permission' => 'assembly.view'],
+                ]],
+            ['title' => 'Product Release', 'route' => 'release.shipment-lot', 'permission' => 'release.view', 'icon' => 'fa-solid fa-truck-fast', 'color' => '#be185d', 'stat' => 'serials_without_lot',
+                'description' => 'Test certificates, shipment lots and MS-6C.', 'items' => [
+                    ['label' => 'Valve Test Certification', 'route' => 'assembly.vtc', 'permission' => 'assembly.view'],
+                    ['label' => 'Shipment Lot', 'route' => 'release.shipment-lot', 'permission' => 'release.view'],
+                    ['label' => 'Rescheduling MS-6C', 'route' => 'release.ms6c', 'permission' => 'release.view'],
+                    ['label' => 'Product Release Reports', 'route' => 'release.reports', 'permission' => 'release.view'],
+                    ['label' => 'FG to Ship Days', 'route' => 'release.ship-days', 'permission' => 'release.view'],
+                    ['label' => 'Packing Slip'], ['label' => 'Invoice & Packing List'],
+                ]],
         ],
     ],
     [

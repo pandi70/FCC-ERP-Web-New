@@ -314,7 +314,8 @@ class AssemblyBomService
 
         return DB::transaction(function () use ($unit, $serial, $by) {
             $no = $this->create($unit, $serial->serial_no, $by)->bom_no;
-            $this->addLine($no, (string) $serial->tag_no, (float) $serial->qty, null);
+            // one per unit, as the desktop (BOMSparesD Quantity = 1): the assembly order and MRP multiply by the spare quantity
+            $this->addLine($no, (string) $serial->tag_no, 1, null);
             $this->update($no, ['spare' => true, 'stage' => 'released', 'status' => 1, 'process_status' => 1, 'released_by_code' => $this->code($by), 'released_at' => now()]);
             $this->event($no, 'spare', $by, 'Spare BOM released from the part tree');
 

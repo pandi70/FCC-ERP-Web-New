@@ -23,15 +23,15 @@
         </div>
 
         <div class="lp-main">
-            <h2>One place for<br><span>every order</span><br>from quote to despatch.</h2>
-            <p>The FCC ERP on the web: masters, contract review and order management, with the same data in every department.</p>
+            <h2>One place for<br><span>every valve</span><br>from quote to despatch.</h2>
+            <p>The FCC ERP on the web: sales, design, purchasing, stores, production and release, with the same live data in every department.</p>
             <div class="feature-list">
                 @foreach ([
-                    ['fa-solid fa-building', 'Customer and lookup masters'],
-                    ['fa-solid fa-file-invoice', 'Quote register and work orders'],
-                    ['fa-solid fa-file-contract', 'Contract review and order acknowledgement'],
-                    ['fa-solid fa-user-shield', 'Role-based access for every screen'],
-                    ['fa-solid fa-clock-rotate-left', 'Full audit trail of changes'],
+                    ['fa-solid fa-file-contract', 'Quotes, work orders and contract review'],
+                    ['fa-solid fa-sitemap', 'Bill of materials, MRP and purchasing'],
+                    ['fa-solid fa-warehouse', 'Stores, quality and machine shop'],
+                    ['fa-solid fa-screwdriver-wrench', 'Assembly, test certificates and release'],
+                    ['fa-solid fa-user-shield', 'Role-based access and a full audit trail'],
                 ] as [$icon, $text])
                     <div class="feature-item">
                         <div class="feature-dot"><i class="{{ $icon }}"></i></div>
@@ -46,6 +46,7 @@
 
     <div class="right-panel">
         <div class="login-box">
+            <img class="login-logo" src="{{ asset('images/fcc-logo.png') }}" alt="FCC">
             <h1>Welcome back</h1>
             <p class="subtitle">Sign in with your ERP username to continue.</p>
 
@@ -53,7 +54,7 @@
                 <div class="error-box"><i class="fa-solid fa-circle-exclamation"></i> {{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login.attempt') }}">
+            <form method="POST" action="{{ route('login.attempt') }}" id="login-form">
                 @csrf
                 <div class="form-group">
                     <label class="form-label" for="username">Username</label>
@@ -70,7 +71,9 @@
                         <i class="fa-solid fa-lock input-icon"></i>
                         <input class="form-control" type="password" id="password" name="password"
                                required autocomplete="current-password" placeholder="••••••••">
+                        <button type="button" class="pw-toggle" id="pw-toggle" aria-label="Show password" title="Show password"><i class="fa-solid fa-eye"></i></button>
                     </div>
+                    <div class="caps-warn" id="caps-warn" hidden><i class="fa-solid fa-triangle-exclamation"></i> Caps Lock is on</div>
                 </div>
 
                 <div class="form-group">
@@ -89,11 +92,34 @@
                     <label class="form-check"><input type="checkbox" name="remember" value="1"> Keep me signed in</label>
                 </div>
 
-                <button type="submit" class="btn-login"><i class="fa-solid fa-right-to-bracket"></i> Sign in</button>
+                <button type="submit" class="btn-login" id="login-btn"><i class="fa-solid fa-right-to-bracket"></i> <span>Sign in</span></button>
             </form>
+            <p class="login-help"><i class="fa-solid fa-circle-info"></i> Forgot your password or locked out? Ask the ERP administrator to reset it.</p>
         </div>
     </div>
 
 </div>
+<script>
+    (() => {
+        const pw = document.getElementById('password'), toggle = document.getElementById('pw-toggle'), caps = document.getElementById('caps-warn');
+        toggle.addEventListener('click', () => {
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            toggle.innerHTML = `<i class="fa-solid fa-eye${show ? '-slash' : ''}"></i>`;
+            toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+            toggle.title = toggle.getAttribute('aria-label');
+            pw.focus();
+        });
+        const capsCheck = (e) => { if (e.getModifierState) caps.hidden = ! e.getModifierState('CapsLock'); };
+        pw.addEventListener('keydown', capsCheck);
+        pw.addEventListener('keyup', capsCheck);
+        pw.addEventListener('blur', () => caps.hidden = true);
+        document.getElementById('login-form').addEventListener('submit', () => {
+            const btn = document.getElementById('login-btn');
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Signing in…</span>';
+        });
+    })();
+</script>
 </body>
 </html>

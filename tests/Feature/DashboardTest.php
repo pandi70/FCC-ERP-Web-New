@@ -29,7 +29,9 @@ class DashboardTest extends TestCase
             ->assertSee('open work orders')
             ->assertSee('Purchasing')->assertSee('POs awaiting approval')
             ->assertDontSee('Kitting')
-            ->assertDontSee('Valve Test Certification')
+            ->assertSee('Valve Test Certification')->assertSee('AANs awaiting Quality')->assertSee('released serials without a lot')
+            ->assertSee('id="hp-find"', false)
+            ->assertDontSee('Packing Slip')
             ->assertDontSee('Engineering review')
             ->assertDontSee('Standard Tables');
     }
